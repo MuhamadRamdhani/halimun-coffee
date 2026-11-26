@@ -15,8 +15,12 @@ export function schemaFromUrl(url: string): string {
   return parseUrl(url).searchParams.get("schema") ?? "public";
 }
 
-// Remember which Postgres schema each client was created for
-const clientSchemas = new WeakMap<PrismaClient, string>();
+declare global {
+  var __halimunClientSchemas: WeakMap<PrismaClient, string> | undefined;
+}
+
+// Kept on globalThis so it survives dev reloads that re-evaluate this module
+const clientSchemas = (globalThis.__halimunClientSchemas ??= new WeakMap<PrismaClient, string>());
 
 export function createPrismaClient(url: string): PrismaClient {
   const u = parseUrl(url);
