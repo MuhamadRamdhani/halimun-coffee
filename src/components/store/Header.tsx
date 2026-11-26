@@ -8,7 +8,7 @@ const navLink =
 export function Header({ bagCount, onOpenBag }: HeaderProps) {
   return (
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 border-b border-line bg-[var(--head-bg)] backdrop-blur-[10px]">
-      <div className="wrap flex h-16 items-center gap-6">
+      <div className="wrap flex h-16 items-center gap-3 min-[400px]:gap-6">
         <a
           href="#top"
           className="flex items-baseline gap-2.5 font-display text-[1.25rem] font-extrabold tracking-[-0.02em] no-underline [font-variation-settings:'wdth'_125]"
@@ -25,7 +25,7 @@ export function Header({ bagCount, onOpenBag }: HeaderProps) {
         </nav>
         <span
           title="Portfolio concept, not a real business"
-          className="ml-auto whitespace-nowrap rounded-[2px] border border-dashed border-line-strong px-2 py-1 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-ink-2 min-[721px]:ml-0"
+          className="ml-auto whitespace-nowrap rounded-[2px] border border-dashed border-line-strong px-1.5 py-1 min-[400px]:px-2 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-ink-2 min-[721px]:ml-0"
         >
           Concept project
         </span>

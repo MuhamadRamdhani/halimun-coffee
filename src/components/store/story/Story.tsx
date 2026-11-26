@@ -115,7 +115,7 @@ export function Story() {
           </ol>
           <div
             aria-hidden="true"
-            className="sticky top-[calc(env(safe-area-inset-top,0px)+88px)] grid h-[min(580px,calc(100svh-120px))] grid-rows-[auto_minmax(0,1fr)] gap-4 self-start rounded-[4px] border border-on-deep-line bg-[color-mix(in_oklch,var(--deep),var(--on-deep)_3%)] p-[clamp(14px,2vw,24px)] max-[860px]:top-[calc(env(safe-area-inset-top,0px)+72px)] max-[860px]:z-[1] max-[860px]:order-first max-[860px]:h-[330px] max-[860px]:bg-deep"
+            className="sticky top-[calc(env(safe-area-inset-top,0px)+88px)] grid h-[min(580px,calc(100svh-120px))] grid-rows-[auto_minmax(0,1fr)] gap-4 self-start overflow-clip rounded-[4px] border border-on-deep-line bg-[color-mix(in_oklch,var(--deep),var(--on-deep)_3%)] p-[clamp(14px,2vw,24px)] max-[860px]:top-[calc(env(safe-area-inset-top,0px)+72px)] max-[860px]:z-[1] max-[860px]:order-first max-[860px]:h-[330px] max-[860px]:bg-deep"
           >
             <ol className="stage-nav grid grid-cols-3 gap-2">
               {NAV.map((label, i) => (

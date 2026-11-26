@@ -44,8 +44,8 @@ export function CherryScene({ active }: { active: boolean }) {
           ] as const
         ).map(([color, text, y]) => (
           <g key={text}>
-            <circle cx={266} cy={y - 3.5} r={4} fill={color} />
-            <text x={276} y={y} className="svg-text">{text}</text>
+            <circle cx={216} cy={y - 3.5} r={4} fill={color} />
+            <text x={226} y={y} className="svg-text">{text}</text>
           </g>
         ))}
       </svg>

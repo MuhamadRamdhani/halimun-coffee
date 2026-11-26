@@ -52,6 +52,13 @@ describe("RoastScene", () => {
     expect(screen.getByText("Dropped")).toBeInTheDocument();
     expect(screen.getByText("58")).toBeInTheDocument();
   });
+  it("keeps the bean badge out of the full-size scene svg rule", () => {
+    const { container } = render(<RoastScene active progress={1} />);
+    const bean = container.querySelector("svg.bean-svg");
+    expect(bean).not.toBeNull();
+    expect(bean!.parentElement).not.toHaveClass("scene");
+    expect(container.querySelector(".scene > svg:not(.bean-svg)")).not.toBeNull();
+  });
   it("shows the charge at zero progress", () => {
     render(<RoastScene active progress={0} />);
     expect(screen.getByText("0:00")).toBeInTheDocument();

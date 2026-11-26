@@ -63,7 +63,7 @@ export function RoastScene({ active, progress }: { active: boolean; progress: nu
         <circle cx={head.x} cy={head.y} r={5.5} fill="var(--on-deep)" stroke="var(--cherry-bright)" strokeWidth={2} />
       </svg>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-on-deep-line pt-3">
-        <svg className="h-14 w-11 flex-none" viewBox="0 0 44 56" style={{ "--p": dev.toFixed(3) } as CSSProperties}>
+        <svg className="bean-svg" viewBox="0 0 44 56" style={{ "--p": dev.toFixed(3) } as CSSProperties}>
           <ellipse className="bean-shape" cx={22} cy={28} rx={18} ry={25} />
           <path d="M22 6 C 14 18, 30 38, 22 50" fill="none" stroke="oklch(0.15 0.02 40 / 0.45)" strokeWidth={2} strokeLinecap="round" />
         </svg>
