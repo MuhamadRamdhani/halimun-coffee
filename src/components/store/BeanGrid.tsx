@@ -38,8 +38,8 @@ export function BeanGrid({ products }: { products: StoreProduct[] }) {
 
   return (
     <div ref={grid} className="grid grid-cols-[minmax(0,1fr)] gap-5 min-[1000px]:grid-cols-3">
-      {products.map((p, i) => (
-        <BeanCard key={p.id} product={p} onAdd={onAdd} seed={(i + 1) * 4 - 1} />
+      {products.map((p) => (
+        <BeanCard key={p.id} product={p} onAdd={onAdd} seed={p.sortOrder * 4 - 1} />
       ))}
     </div>
   );

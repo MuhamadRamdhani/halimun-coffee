@@ -9,6 +9,7 @@ import type { StoreProduct } from "@/server/services/store";
 const gayo: StoreProduct = {
   id: "p1",
   slug: "gayo",
+  sortOrder: 1,
   name: "Gayo",
   region: "Aceh, Sumatra",
   coord: "4°38′N",
@@ -64,6 +65,7 @@ describe("BeansSection", () => {
       </ToastProvider>,
     );
     expect(screen.getByRole("heading", { name: "Three origins, roasted Monday 7 December." })).toBeInTheDocument();
+    expect(screen.getByText("This week's roast · Roast day No. 48")).toBeInTheDocument();
   });
 
   it("confirms with a toast when adding", async () => {

@@ -4,6 +4,7 @@ import { currentRoastDate, isMondayWib, roastDayNumber } from "@/lib/time";
 export type StoreProduct = {
   id: string;
   slug: string;
+  sortOrder: number;
   name: string;
   region: string;
   coord: string;
@@ -22,6 +23,7 @@ export async function getStoreData(db: PrismaClient, now: Date) {
   const products: StoreProduct[] = rows.map((p) => ({
     id: p.id,
     slug: p.slug,
+    sortOrder: p.sortOrder,
     name: p.name,
     region: p.region,
     coord: p.coord,

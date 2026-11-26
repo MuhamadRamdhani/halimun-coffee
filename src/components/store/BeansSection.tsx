@@ -17,7 +17,7 @@ export function BeansSection({ products, roastDate, roastDayNumber }: BeansSecti
         <div className="mb-[clamp(32px,4vw,56px)] grid items-end gap-x-12 gap-y-6 min-[821px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="grid gap-3.5">
             <p className="font-mono text-[0.75rem] uppercase tracking-[0.1em] text-ink-2">
-              This week&apos;s roast · Batch {roastDayNumber}
+              This week&apos;s roast · Roast day No. {roastDayNumber}
             </p>
             <h2
               id="beans-title"

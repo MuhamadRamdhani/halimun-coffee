@@ -1,3 +1,5 @@
+import { Cafe } from "@/components/store/Cafe";
+import { Footer } from "@/components/store/Footer";
 import { Hero } from "@/components/store/Hero";
 import { BeansSection } from "@/components/store/BeansSection";
 import { Story } from "@/components/store/story/Story";
@@ -18,6 +20,8 @@ export default async function StorePage() {
       />
       <Story />
       <BeansSection products={data.products} roastDate={data.roastDate} roastDayNumber={data.roastDayNumber} />
+      <Cafe />
+      <Footer roastDate={data.roastDate} roastDayNumber={data.roastDayNumber} />
     </>
   );
 }
