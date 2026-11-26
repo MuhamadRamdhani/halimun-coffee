@@ -139,3 +139,73 @@ body {
   outline-offset: 2px;
   border-radius: 3px;
 }
+
+/* Scroll story: stage, scenes and steps switch through data attributes */
+.story-step {
+  min-height: 78svh;
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  padding-block: 24px;
+  opacity: 0.45;
+  transition: opacity 400ms var(--ease-out);
+}
+.story-step:first-child { align-content: start; padding-top: 8vh; }
+.story-step[data-current="true"] { opacity: 1; }
+
+.stage-nav li {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-deep-2);
+  display: grid;
+  gap: 8px;
+}
+.stage-nav li::before {
+  content: "";
+  height: 2px;
+  background: var(--on-deep-line);
+  transition: background-color 400ms var(--ease-out);
+}
+.stage-nav li[data-active="true"] { color: var(--on-deep); }
+.stage-nav li[data-active="true"]::before { background: var(--cherry-bright); }
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 500ms var(--ease-out), transform 600ms var(--ease-out), visibility 0s linear 500ms;
+}
+.scene[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 500ms var(--ease-out), transform 600ms var(--ease-out), visibility 0s;
+}
+.scene svg { width: 100%; height: 100%; max-height: 100%; overflow: visible; }
+.scene-roast { grid-template-rows: minmax(0, 1fr) auto; place-items: stretch; gap: 12px; }
+.scene-cup { grid-template-rows: minmax(0, 1fr) auto; gap: 16px; }
+
+.svg-text { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; fill: var(--on-deep-2); }
+.svg-text.strong { fill: var(--on-deep); }
+.grid-line { stroke: var(--on-deep-line); stroke-width: 1; }
+.ev-dot { fill: var(--cherry-bright); opacity: 0.25; transition: opacity 300ms; }
+.ev-dot[data-hit="true"] { opacity: 1; }
+.bean-shape {
+  fill: color-mix(in oklch, var(--bean-green), var(--bean-roast) calc(var(--p, 1) * 100%));
+  stroke: var(--on-deep-line);
+}
+
+@media (max-width: 860px) {
+  .story-step { min-height: 72svh; }
+  .story-step:first-child { padding-top: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-step, .scene, .scene[data-active="true"], .ev-dot { transition: none; }
+}
