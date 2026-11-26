@@ -22,7 +22,7 @@ describe("resetDemo", () => {
   });
 
   it("seeds the expected demo data", async () => {
-    await resetDemo(testDb, NOW, "test");
+    await resetDemo(testDb, NOW);
     const c = await counts();
     expect(c).toMatchObject({ products: 4, inactive: 1, orders: 15, newOrders: 9, days: 9, batches: 24 });
 
@@ -32,7 +32,7 @@ describe("resetDemo", () => {
   });
 
   it("dates new orders after the previous roast day and numbers them 1048-1062", async () => {
-    await resetDemo(testDb, NOW, "test");
+    await resetDemo(testDb, NOW);
     const startWib = new Date("2026-11-29T17:00:00Z");
     const fresh = await testDb.order.findMany({ where: { status: "new" } });
     for (const o of fresh) {
@@ -61,10 +61,16 @@ describe("resetDemo", () => {
     expect(next.number).toBe(1063);
   });
 
+  it("clears rate limit hits", async () => {
+    await testDb.rateLimitHit.create({ data: { key: "k" } });
+    await resetDemo(testDb, NOW);
+    expect(await testDb.rateLimitHit.count()).toBe(0);
+  });
+
   it("is idempotent and keeps a single owner user", async () => {
-    await resetDemo(testDb, NOW, "test");
+    await resetDemo(testDb, NOW);
     const first = await counts();
-    await resetDemo(testDb, NOW, "test");
+    await resetDemo(testDb, NOW);
     expect(await counts()).toEqual(first);
     expect(first.users).toBe(1);
     expect(await testDb.demoMeta.count()).toBe(1);

@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { orderTotals } from "@/lib/pricing";
 import { addDays, currentRoastDate, roastDayNumber } from "@/lib/time";
+import { qualify, schemaOf } from "../prisma-client";
 import { BATCH_TEMPLATES, PRODUCTS, SEED_ORDERS } from "../seed-data";
 
 const HOUR = 3_600_000;
@@ -13,9 +14,9 @@ const WIB_OFFSET = 7 * HOUR;
 const wibMidnight = (date: string) => new Date(`${date}T00:00:00Z`).getTime() - WIB_OFFSET;
 const asDate = (date: string) => new Date(`${date}T00:00:00Z`);
 
-// Schema is the Postgres schema the client points at, needed for raw SQL
-export async function resetDemo(db: PrismaClient, now: Date, schema = "public"): Promise<void> {
-  if (!/^[a-z_][a-z0-9_]*$/.test(schema)) throw new Error("Invalid schema name");
+export async function resetDemo(db: PrismaClient, now: Date): Promise<void> {
+  // Resolve from the client up front, since tx inside the transaction is not registered
+  const orderTable = qualify(schemaOf(db), "Order");
   const current = currentRoastDate(now);
   const previous = addDays(current, -7);
   const priorDays = Array.from({ length: 8 }, (_, i) => addDays(current, -7 * (8 - i)));
@@ -26,6 +27,7 @@ export async function resetDemo(db: PrismaClient, now: Date, schema = "public"):
   await db.$transaction(
     async (tx) => {
       // Delete in foreign-key order and keep User
+      await tx.rateLimitHit.deleteMany();
       await tx.orderItem.deleteMany();
       await tx.order.deleteMany();
       await tx.roastBatch.deleteMany();
@@ -104,7 +106,7 @@ export async function resetDemo(db: PrismaClient, now: Date, schema = "public"):
       // Next order gets max(number) + 1
       const max = Math.max(...SEED_ORDERS.map((o) => o.number));
       await tx.$queryRawUnsafe(
-        `SELECT setval(pg_get_serial_sequence('"${schema}"."Order"', 'number'), ${max}, true)`,
+        `SELECT setval(pg_get_serial_sequence('${orderTable}', 'number'), ${max}, true)`,
       );
 
       await tx.user.upsert({
