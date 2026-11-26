@@ -45,3 +45,4 @@ test-results/
 playwright-report/
 demo/
 AGENTS.md
+src/generated/

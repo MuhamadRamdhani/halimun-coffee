@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderSource {
+  seed
+  store
+}
+
+enum OrderStatus {
+  new
+  roasting
+  packed
+  shipped
+}
+
+model Product {
+  id             String      @id @default(cuid())
+  slug           String      @unique
+  name           String
+  region         String
+  coord          String
+  altitudeM      Int
+  process        String
+  varietal       String
+  roastLevel     Int
+  roastLabel     String
+  notes          String
+  price250Cents  Int
+  price1000Cents Int
+  active         Boolean
+  greenStockKg   Decimal     @db.Decimal(6, 1)
+  shelfKg        Decimal     @db.Decimal(5, 1)
+  sortOrder      Int
+  items          OrderItem[]
+  batches        RoastBatch[]
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  number        Int         @unique @default(autoincrement())
+  token         String      @unique
+  source        OrderSource
+  status        OrderStatus
+  name          String
+  email         String
+  address       String
+  city          String
+  postalCode    String
+  notes         String?
+  subtotalCents Int
+  shippingCents Int
+  totalCents    Int
+  createdAt     DateTime    @default(now())
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  size      Int
+  qty       Int
+  unitCents Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model RoastDay {
+  date    DateTime     @id @db.Date
+  number  Int          @unique
+  batches RoastBatch[]
+}
+
+model RoastBatch {
+  id            String   @id @default(cuid())
+  roastDate     DateTime @db.Date
+  productId     String
+  greenKg       Decimal  @db.Decimal(4, 1)
+  roastedKg     Decimal  @db.Decimal(4, 1)
+  firstCrackSec Int
+  dropSec       Int
+  dropTempC     Int
+  agtron        Int
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  day           RoastDay @relation(fields: [roastDate], references: [date])
+  product       Product  @relation(fields: [productId], references: [id])
+}
+
+model User {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+}
+
+model RateLimitHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model DemoMeta {
+  id          Int      @id @default(1)
+  lastResetAt DateTime
+}
