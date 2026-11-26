@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 import { ToastProvider, useToast } from "@/components/ui/Toast";
 
@@ -34,5 +35,19 @@ describe("useToast", () => {
       vi.advanceTimersByTime(2800);
     });
     expect(screen.getByRole("status")).not.toHaveAttribute("data-show", "true");
+  });
+});
+
+describe("Button", () => {
+  it("defaults to type button", () => {
+    render(<Button>Go</Button>);
+    expect(screen.getByText("Go")).toHaveAttribute("type", "button");
+  });
+
+  it("ghost variant owns its border color", () => {
+    render(<Button variant="ghost">Ghost</Button>);
+    const cls = screen.getByText("Ghost").classList;
+    expect(cls.contains("border-line-strong")).toBe(true);
+    expect(cls.contains("border-transparent")).toBe(false);
   });
 });

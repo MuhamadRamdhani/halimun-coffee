@@ -27,6 +27,7 @@
   --shadow: 0 18px 48px oklch(0.15 0.02 165 / 0.18);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-story: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Dark theme follows the OS preference */
@@ -84,6 +85,8 @@
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Store section transitions use this curve */
+  --ease-story: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
