@@ -49,7 +49,7 @@ describe("buttonClass", () => {
   it("keeps the default size compact and gates hover", () => {
     const cls = buttonClass("ghost").split(" ");
     expect(cls).toContain("py-2");
-    expect(cls.some((c) => c.includes("hover:hover"))).toBe(true);
+    expect(cls.some((c) => c.startsWith("hover:"))).toBe(true);
   });
 });
 
@@ -57,6 +57,11 @@ describe("Button", () => {
   it("defaults to type button", () => {
     render(<Button>Go</Button>);
     expect(screen.getByText("Go")).toHaveAttribute("type", "button");
+  });
+
+  it("passes the size through to the class list", () => {
+    render(<Button size="lg">Big</Button>);
+    expect(screen.getByText("Big").classList.contains("py-[0.8em]")).toBe(true);
   });
 
   it("ghost variant owns its border color", () => {

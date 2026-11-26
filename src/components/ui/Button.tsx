@@ -6,8 +6,8 @@ type Size = "md" | "lg";
 // Variants own colors and border color; sizes own padding, type size and radius
 const variants: Record<Variant, string> = {
   primary:
-    "bg-cherry text-on-cherry border-transparent [@media(hover:hover)]:hover:bg-[color-mix(in_oklch,var(--cherry),var(--ink)_14%)]",
-  ghost: "bg-transparent border-line-strong text-ink [@media(hover:hover)]:hover:border-ink",
+    "bg-cherry text-on-cherry border-transparent hover:bg-[color-mix(in_oklch,var(--cherry),var(--ink)_14%)]",
+  ghost: "bg-transparent border-line-strong text-ink hover:border-ink",
   quiet: "bg-transparent text-ink-2 border-transparent",
 };
 
@@ -29,9 +29,10 @@ export function buttonClass(
 
 export function Button({
   variant = "primary",
+  size = "md",
   className = "",
   type = "button",
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button type={type} className={buttonClass(variant, { className })} {...props} />;
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
+  return <button type={type} className={buttonClass(variant, { size, className })} {...props} />;
 }

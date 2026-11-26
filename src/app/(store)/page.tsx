@@ -1,4 +1,5 @@
 import { Hero } from "@/components/store/Hero";
+import { BeansSection } from "@/components/store/BeansSection";
 import { Story } from "@/components/store/story/Story";
 import { db } from "@/server/db";
 import { getStoreData } from "@/server/services/store";
@@ -16,6 +17,7 @@ export default async function StorePage() {
         originCount={data.products.length}
       />
       <Story />
+      <BeansSection products={data.products} roastDate={data.roastDate} roastDayNumber={data.roastDayNumber} />
     </>
   );
 }
