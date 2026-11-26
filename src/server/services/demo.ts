@@ -1,0 +1,123 @@
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { orderTotals } from "@/lib/pricing";
+import { addDays, currentRoastDate, roastDayNumber } from "@/lib/time";
+import { BATCH_TEMPLATES, PRODUCTS, SEED_ORDERS } from "../seed-data";
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const WIB_OFFSET = 7 * HOUR;
+
+// UTC instant of a WIB calendar date at 00:00
+const wibMidnight = (date: string) => new Date(`${date}T00:00:00Z`).getTime() - WIB_OFFSET;
+const asDate = (date: string) => new Date(`${date}T00:00:00Z`);
+
+// Schema is the Postgres schema the client points at, needed for raw SQL
+export async function resetDemo(db: PrismaClient, now: Date, schema = "public"): Promise<void> {
+  if (!/^[a-z_][a-z0-9_]*$/.test(schema)) throw new Error("Invalid schema name");
+  const current = currentRoastDate(now);
+  const previous = addDays(current, -7);
+  const priorDays = Array.from({ length: 8 }, (_, i) => addDays(current, -7 * (8 - i)));
+
+  const password = process.env.DEMO_PASSWORD || "roastday47";
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  await db.$transaction(
+    async (tx) => {
+      // Delete in foreign-key order and keep User
+      await tx.orderItem.deleteMany();
+      await tx.order.deleteMany();
+      await tx.roastBatch.deleteMany();
+      await tx.roastDay.deleteMany();
+      await tx.product.deleteMany();
+
+      const products = new Map<string, string>();
+      for (const p of PRODUCTS) {
+        const row = await tx.product.create({ data: { ...p } });
+        products.set(p.slug, row.id);
+      }
+      const priceOf = (slug: string, size: 250 | 1000) => {
+        const p = PRODUCTS.find((x) => x.slug === slug)!;
+        return size === 250 ? p.price250Cents : p.price1000Cents;
+      };
+
+      // Eight prior roast days with three batches each, plus the empty current day
+      for (const [i, date] of priorDays.entries()) {
+        await tx.roastDay.create({ data: { date: asDate(date), number: roastDayNumber(date) } });
+        for (const t of BATCH_TEMPLATES[i]) {
+          await tx.roastBatch.create({
+            data: {
+              roastDate: asDate(date),
+              productId: products.get(t.slug)!,
+              greenKg: t.greenKg,
+              roastedKg: t.roastedKg,
+              firstCrackSec: t.firstCrackSec,
+              dropSec: t.dropSec,
+              dropTempC: t.dropTempC,
+              agtron: t.agtron,
+              notes: t.notes,
+            },
+          });
+        }
+      }
+      await tx.roastDay.create({ data: { date: asDate(current), number: roastDayNumber(current) } });
+
+      // New orders spread from just after the previous roast day to 15 minutes ago
+      const newOrders = SEED_ORDERS.filter((o) => o.status === "new");
+      const start = wibMidnight(previous) + HOUR;
+      const end = now.getTime() - 15 * 60_000;
+      const step = newOrders.length > 1 ? (end - start) / (newOrders.length - 1) : 0;
+
+      for (const o of SEED_ORDERS) {
+        const items = o.items.map((i) => ({
+          productId: products.get(i.slug)!,
+          size: i.size,
+          qty: i.qty,
+          unitCents: priceOf(i.slug, i.size),
+        }));
+        const totals = orderTotals(items);
+        const createdAt =
+          o.status === "new"
+            ? new Date(end - newOrders.indexOf(o) * step)
+            : new Date(wibMidnight(previous) - o.daysBeforeRoast! * DAY + (o.hour! * 60 + o.minute!) * 60_000);
+        await tx.order.create({
+          data: {
+            number: o.number,
+            token: randomBytes(16).toString("hex"),
+            source: "seed",
+            status: o.status,
+            name: o.name,
+            email: `${o.name.toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`,
+            address: o.address,
+            city: o.city,
+            postalCode: "40111",
+            subtotalCents: totals.subtotal,
+            shippingCents: totals.shipping,
+            totalCents: totals.total,
+            createdAt,
+            items: { create: items },
+          },
+        });
+      }
+
+      // Next order gets max(number) + 1
+      const max = Math.max(...SEED_ORDERS.map((o) => o.number));
+      await tx.$queryRawUnsafe(
+        `SELECT setval(pg_get_serial_sequence('"${schema}"."Order"', 'number'), ${max}, true)`,
+      );
+
+      await tx.user.upsert({
+        where: { email: "owner@halimun.demo" },
+        update: { passwordHash },
+        create: { email: "owner@halimun.demo", passwordHash },
+      });
+      await tx.demoMeta.upsert({
+        where: { id: 1 },
+        update: { lastResetAt: now },
+        create: { id: 1, lastResetAt: now },
+      });
+    },
+    { timeout: 30_000, maxWait: 30_000 },
+  );
+}

@@ -13,6 +13,7 @@
     "e2e": "playwright test",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
+    "db:migrate:test": "node scripts/migrate-test.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

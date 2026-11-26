@@ -13,5 +13,8 @@ export default defineConfig({
     include: ["tests/int/**/*.test.ts"],
     fileParallelism: false,
     passWithNoTests: true,
+    testTimeout: 60000,
+    hookTimeout: 60000,
+    setupFiles: ["tests/int/setup.ts"],
   },
 });
