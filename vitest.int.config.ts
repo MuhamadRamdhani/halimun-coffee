@@ -4,7 +4,7 @@ import { config } from "dotenv";
 import { existsSync } from "node:fs";
 
 // Load .env.test only when present
-if (existsSync(".env.test")) config({ path: ".env.test", override: true });
+if (existsSync(".env.test")) config({ path: ".env.test", override: true, quiet: true });
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
