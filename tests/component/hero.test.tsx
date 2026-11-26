@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Header } from "@/components/store/Header";
 import { Hero } from "@/components/store/Hero";
@@ -11,7 +11,8 @@ describe("Hero", () => {
     expect(screen.getByText("Roasted on Monday.")).toBeInTheDocument();
     expect(screen.getByText("Mon 7 Dec")).toBeInTheDocument();
     expect(screen.getByText(/No\. 48/)).toBeInTheDocument();
-    expect(screen.getByText("3")).toBeInTheDocument();
+    const origins = screen.getByText("Origins").parentElement!;
+    expect(within(origins).getByText("3")).toBeInTheDocument();
   });
 
   it("says Today on roast day", () => {

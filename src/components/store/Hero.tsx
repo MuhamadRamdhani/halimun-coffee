@@ -52,8 +52,8 @@ export function Hero({ roastDate, roastDayNumber, isRoastDay, originCount }: Her
             them in small batches, and every Tuesday we ship.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a className={`${buttonClass("primary")} no-underline`} href="#beans">Shop this week&apos;s beans</a>
-            <a className={`${buttonClass("ghost")} no-underline`} href="#story">See how it&apos;s made</a>
+            <a className={`${buttonClass("primary", { size: "lg" })} no-underline`} href="#beans">Shop this week&apos;s beans</a>
+            <a className={`${buttonClass("ghost", { size: "lg" })} no-underline`} href="#story">See how it&apos;s made</a>
           </div>
         </div>
         <dl
@@ -69,7 +69,7 @@ export function Hero({ roastDate, roastDayNumber, isRoastDay, originCount }: Her
         <RidgeCanvas />
         <div className="fog-a pointer-events-none absolute inset-[-10%_-30%]" />
         <div className="fog-b pointer-events-none absolute inset-[-10%_-30%]" />
-        <span className="absolute right-[max(var(--gutter),env(safe-area-inset-right,0px))] top-[18%] z-[2] flex items-center gap-2 font-mono text-[0.75rem] uppercase tracking-[0.06em] text-ink-2">
+        <span className="absolute right-[max(var(--gutter),env(safe-area-inset-right,0px))] top-[18%] z-[2] flex items-center gap-2 before:h-px before:w-7 before:bg-ink-3 before:content-[''] font-mono text-[0.75rem] uppercase tracking-[0.06em] text-ink-2">
           Gayo highlands · 1,450 m · 6:10 am
         </span>
       </div>

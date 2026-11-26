@@ -25,7 +25,7 @@ export function Header({ bagCount, onOpenBag }: HeaderProps) {
         </nav>
         <span
           title="Portfolio concept, not a real business"
-          className="ml-auto rounded-[2px] border border-dashed border-line-strong px-2 py-1 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-ink-2 min-[721px]:ml-0"
+          className="ml-auto whitespace-nowrap rounded-[2px] border border-dashed border-line-strong px-2 py-1 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-ink-2 min-[721px]:ml-0"
         >
           Concept project
         </span>
