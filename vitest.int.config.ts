@@ -1,0 +1,17 @@
+import { defineConfig } from "vitest/config";
+import tsconfigPaths from "vite-tsconfig-paths";
+import { config } from "dotenv";
+import { existsSync } from "node:fs";
+
+// Load .env.test only when present
+if (existsSync(".env.test")) config({ path: ".env.test", override: true });
+
+export default defineConfig({
+  plugins: [tsconfigPaths()],
+  test: {
+    environment: "node",
+    include: ["tests/int/**/*.test.ts"],
+    fileParallelism: false,
+    passWithNoTests: true,
+  },
+});
