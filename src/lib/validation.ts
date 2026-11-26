@@ -9,6 +9,9 @@ const fail = (ctx: Ctx, field: string, message: string) =>
   ctx.addIssue({ code: "custom", path: [field], message });
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
+const round1Opt = (n: number | null) => (n === null ? null : round1(n));
+// Whole numbers only, since the database stores these as integers
+const parseWhole = (s: string) => (/^[0-9]+$/.test(s.trim()) ? Number(s.trim()) : null);
 
 export const checkoutSchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -41,12 +44,13 @@ export const batchSchema = z
     notes: z.string().max(300).optional(),
   })
   .transform((v, ctx) => {
-    const green = parseDecimal(v.greenKg);
-    const roasted = parseDecimal(v.roastedKg);
+    // Round first so every rule checks the value that gets stored
+    const green = round1Opt(parseDecimal(v.greenKg));
+    const roasted = round1Opt(parseDecimal(v.roastedKg));
     const fc = parseMmss(v.firstCrack);
     const drop = parseMmss(v.drop);
-    const temp = parseDecimal(v.dropTemp);
-    const agtron = parseDecimal(v.agtron);
+    const temp = parseWhole(v.dropTemp);
+    const agtron = parseWhole(v.agtron);
 
     if (green === null || green < 0.1 || green > 15) {
       fail(ctx, "greenKg", "Enter 0.1 to 15 kg. The drum holds 15 kg.");
@@ -64,8 +68,8 @@ export const batchSchema = z
 
     return {
       productId: v.productId,
-      greenKg: round1(green ?? 0),
-      roastedKg: round1(roasted ?? 0),
+      greenKg: green ?? 0,
+      roastedKg: roasted ?? 0,
       firstCrack: fc ?? 0,
       drop: drop ?? 0,
       dropTemp: temp ?? 0,
@@ -85,7 +89,7 @@ export const productSchema = z
   .transform((v, ctx) => {
     const p250 = parseDollarsToCents(v.price250);
     const p1000 = parseDollarsToCents(v.price1000);
-    const shelf = parseDecimal(v.shelfKg);
+    const shelf = round1Opt(parseDecimal(v.shelfKg));
 
     if (p250 === null || p250 < 500 || p250 > 10000) {
       fail(ctx, "price250", "Enter a price between $5 and $100.");
@@ -102,7 +106,7 @@ export const productSchema = z
       price250: p250 ?? 0,
       price1000: p1000 ?? 0,
       notes: v.notes,
-      shelfKg: round1(shelf ?? 0),
+      shelfKg: shelf ?? 0,
       active: v.active,
     };
   });

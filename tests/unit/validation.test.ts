@@ -37,6 +37,16 @@ describe("batchSchema", () => {
       "Drop comes after first crack, like 10:45.",
     );
   });
+  it("validates weights after rounding to 1 decimal", () => {
+    const a = errs(batchSchema.safeParse({ ...goodBatch, greenKg: "12.04", roastedKg: "12.01" }));
+    expect(a.roastedKg).toBe("Must be less than the green weight.");
+    const b = errs(batchSchema.safeParse({ ...goodBatch, roastedKg: "0.04" }));
+    expect(b.roastedKg).toBeDefined();
+  });
+  it("requires whole temp and agtron", () => {
+    expect(errs(batchSchema.safeParse({ ...goodBatch, dropTemp: "206.5" })).dropTemp).toBe("Enter 180 to 240 °C.");
+    expect(errs(batchSchema.safeParse({ ...goodBatch, agtron: "58.5" })).agtron).toBe("Enter 25 to 110.");
+  });
   it("rejects bad first crack, temp and agtron", () => {
     const e = errs(batchSchema.safeParse({ ...goodBatch, firstCrack: "8:60", dropTemp: "300", agtron: "10" }));
     expect(e.firstCrack).toBe("Use minutes:seconds, like 8:40.");
