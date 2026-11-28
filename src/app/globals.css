@@ -210,3 +210,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .story-step, .scene, .scene[data-active="true"], .ev-dot { transition: none; }
 }
+
+/* Drawer slides in with the drawer easing; reduced motion only fades */
+.drawer { visibility: hidden; transition: visibility 0s linear 280ms; }
+.drawer[data-open="true"] { visibility: visible; transition: visibility 0s; }
+.drawer-scrim { opacity: 0; transition: opacity 280ms var(--ease-drawer); }
+.drawer[data-open="true"] .drawer-scrim { opacity: 1; }
+.drawer-panel { transform: translateX(100%); transition: transform 280ms var(--ease-drawer); }
+.drawer[data-open="true"] .drawer-panel { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel { transform: none; opacity: 0; transition: opacity 150ms linear; }
+  .drawer[data-open="true"] .drawer-panel { opacity: 1; }
+  .drawer-scrim { transition-duration: 150ms; }
+}

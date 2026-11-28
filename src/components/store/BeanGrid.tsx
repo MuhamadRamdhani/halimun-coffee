@@ -8,12 +8,14 @@ import { useToast } from "@/components/ui/Toast";
 import type { BagSize } from "@/lib/pricing";
 import type { StoreProduct } from "@/server/services/store";
 import { BeanCard } from "./BeanCard";
+import { useCart } from "./CartProvider";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function BeanGrid({ products }: { products: StoreProduct[] }) {
   const grid = useRef<HTMLDivElement>(null);
   const toast = useToast();
+  const { add } = useCart();
 
   // Cards rise into place; opacity is never animated so the text stays readable
   useGSAP(
@@ -30,10 +32,11 @@ export function BeanGrid({ products }: { products: StoreProduct[] }) {
     { scope: grid },
   );
 
-  // Placeholder until the cart arrives: confirm with a toast only
   const onAdd = (productId: string, size: BagSize) => {
     const p = products.find((x) => x.id === productId);
-    if (p) toast(`Added ${p.name}, ${size === 1000 ? "1 kg" : "250 g"} to your bag`);
+    if (!p) return;
+    add(productId, size);
+    toast(`Added ${p.name}, ${size === 1000 ? "1 kg" : "250 g"} to your bag`);
   };
 
   return (

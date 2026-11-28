@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { BeanCard } from "@/components/store/BeanCard";
 import { BeansSection } from "@/components/store/BeansSection";
+import { CartProvider } from "@/components/store/CartProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import type { StoreProduct } from "@/server/services/store";
 
@@ -61,7 +62,9 @@ describe("BeansSection", () => {
   it("writes the heading from the roast date and product count", () => {
     render(
       <ToastProvider>
+        <CartProvider>
         <BeansSection products={[gayo, { ...gayo, id: "p2", name: "B" }, { ...gayo, id: "p3", name: "C" }]} roastDate="2026-12-07" roastDayNumber={48} />
+        </CartProvider>
       </ToastProvider>,
     );
     expect(screen.getByRole("heading", { name: "Three origins, roasted Monday 7 December." })).toBeInTheDocument();
@@ -71,7 +74,9 @@ describe("BeansSection", () => {
   it("confirms with a toast when adding", async () => {
     render(
       <ToastProvider>
+        <CartProvider>
         <BeansSection products={[gayo]} roastDate="2026-12-07" roastDayNumber={48} />
+        </CartProvider>
       </ToastProvider>,
     );
     await userEvent.click(screen.getByRole("button", { name: "Add to bag" }));
