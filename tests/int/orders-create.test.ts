@@ -33,7 +33,7 @@ describe("createOrder", () => {
 
   it("creates an order priced from the database", async () => {
     const res = await order([line("gayo", 250, 2)]);
-    expect(res).toMatchObject({ ok: true, number: 1063 });
+    expect(res).toMatchObject({ ok: true });
     if (!res.ok) throw new Error("expected ok");
     expect(res.token.length).toBeGreaterThanOrEqual(20);
     const stored = await testDb.order.findUniqueOrThrow({ where: { token: res.token }, include: { items: true } });
@@ -49,6 +49,13 @@ describe("createOrder", () => {
     expect(stored.totalCents).toBe(stored.subtotalCents + stored.shippingCents);
     expect(stored.items).toHaveLength(1);
     expect(stored.items[0]).toMatchObject({ size: 250, qty: 2, unitCents: 1900 });
+  });
+
+  it("numbers the first new order 1063 after a reset", async () => {
+    await resetDemo(testDb, NOW);
+    for (const p of await testDb.product.findMany()) ids[p.slug] = p.id;
+    const res = await order([line("gayo", 250, 1)], "11.11.11.11");
+    expect(res).toMatchObject({ ok: true, number: 1063 });
   });
 
   it("charges shipping under two bags and keeps cents exact", async () => {
@@ -120,6 +127,41 @@ describe("createOrder", () => {
     expect((await order([line("gayo", 250, 1)], "7.7.7.7")).ok).toBe(true);
     const later = new Date(NOW.getTime() + 10 * 60_000);
     expect((await order([line("gayo", 250, 1)], "6.6.6.6", later)).ok).toBe(true);
+  });
+
+  it("stores only a hashed rate limit key, never the raw IP", async () => {
+    await order([line("gayo", 250, 1)], "203.0.113.77");
+    const hits = await testDb.rateLimitHit.findMany();
+    expect(hits).toHaveLength(1);
+    expect(hits[0].key).toMatch(/^checkout:[0-9a-f]{32}$/);
+    expect(JSON.stringify(hits)).not.toContain("203.0.113.77");
+  });
+
+  it("returns the same order for a repeated idempotency key without using a slot", async () => {
+    const key = "0b7f3d1e-6a52-4c1f-9a39-8f6d2a1b7c01";
+    const a = await order([line("gayo", 250, 1)], "12.12.12.12", NOW, { idempotencyKey: key });
+    const b = await order([line("gayo", 250, 1)], "12.12.12.12", NOW, { idempotencyKey: key });
+    if (!a.ok || !b.ok) throw new Error("expected ok");
+    expect(b.token).toBe(a.token);
+    expect(b.number).toBe(a.number);
+    expect(await testDb.order.count({ where: { idempotencyKey: key } })).toBe(1);
+    expect(await testDb.rateLimitHit.count()).toBe(1);
+  });
+
+  it("creates one order for concurrent requests with the same key", async () => {
+    const key = "5c1d9e22-3b44-4f0a-8d77-2e9a6b1c3d02";
+    const results = await Promise.all(
+      Array.from({ length: 4 }, () => order([line("gayo", 250, 1)], "13.13.13.13", NOW, { idempotencyKey: key })),
+    );
+    const oks = results.filter((r) => r.ok) as { ok: true; token: string }[];
+    expect(oks).toHaveLength(4);
+    expect(new Set(oks.map((r) => r.token)).size).toBe(1);
+    expect(await testDb.order.count({ where: { idempotencyKey: key } })).toBe(1);
+  });
+
+  it("rejects a malformed idempotency key", async () => {
+    const res = await order([line("gayo", 250, 1)], "14.14.14.14", NOW, { idempotencyKey: "not-a-uuid" });
+    expect(res).toMatchObject({ ok: false, error: "invalid" });
   });
 
   it("gives distinct numbers to concurrent orders", async () => {

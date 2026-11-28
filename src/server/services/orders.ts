@@ -1,5 +1,5 @@
-import { randomBytes } from "node:crypto";
-import type { PrismaClient } from "@/generated/prisma/client";
+import { createHash, randomBytes } from "node:crypto";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { orderTotals, type BagSize } from "@/lib/pricing";
 import { checkoutSchema } from "@/lib/validation";
 import { hitRateLimit } from "./rate-limit";
@@ -17,6 +17,13 @@ export type CreateOrderResult =
 // Thrown inside the transaction so the rate limit hit is rolled back with everything else
 class UnavailableError extends Error {}
 
+// Hash the IP with the session secret so raw addresses are never stored
+function limiterKey(ip: string): string {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) throw new Error("SESSION_SECRET is not set");
+  return `checkout:${createHash("sha256").update(ip + secret).digest("hex").slice(0, 32)}`;
+}
+
 // Trim every string and lowercase the email before validation
 function normalise(input: unknown): unknown {
   if (!input || typeof input !== "object") return input;
@@ -28,6 +35,7 @@ function normalise(input: unknown): unknown {
   }
   if (typeof out.email === "string") out.email = out.email.toLowerCase();
   if (out.notes === "") delete out.notes;
+  if (typeof src.idempotencyKey === "string" && src.idempotencyKey.trim()) out.idempotencyKey = src.idempotencyKey.trim();
   out.items = src.items;
   return out;
 }
@@ -63,10 +71,21 @@ export async function createOrder(
     return { ok: false, error: "invalid", message: "You can order up to 10 bags of each size." };
   }
 
+  const key = data.idempotencyKey;
+  const existing = async (): Promise<CreateOrderResult | null> => {
+    if (!key) return null;
+    const found = await db.order.findUnique({ where: { idempotencyKey: key }, select: { token: true, number: true } });
+    return found ? { ok: true, token: found.token, number: found.number } : null;
+  };
+
+  // A repeated key returns the first order and uses no rate limit slot
+  const repeat = await existing();
+  if (repeat) return repeat;
+
   try {
     return await db.$transaction(
       async (tx): Promise<CreateOrderResult> => {
-        const limit = await hitRateLimit(tx, `checkout:${ctx.ip}`, LIMIT, WINDOW_MS, ctx.now);
+        const limit = await hitRateLimit(tx, limiterKey(ctx.ip), LIMIT, WINDOW_MS, ctx.now);
         if (!limit.ok) {
           const minutes = Math.ceil(limit.retryAfterSec / 60);
           return {
@@ -92,6 +111,7 @@ export async function createOrder(
         const created = await tx.order.create({
           data: {
             token: randomBytes(16).toString("base64url"),
+            idempotencyKey: key ?? null,
             source: "store",
             status: "new",
             name: data.name,
@@ -110,10 +130,16 @@ export async function createOrder(
         });
         return { ok: true, token: created.token, number: created.number };
       },
-      { timeout: 30_000, maxWait: 30_000 },
+      // Short limits so a flood cannot hold pool connections for long
+      { timeout: 10_000, maxWait: 5_000 },
     );
   } catch (e) {
     if (e instanceof UnavailableError) return { ok: false, error: "unavailable", message: e.message };
+    // A concurrent request with the same key won the race, so return its order
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      const won = await existing();
+      if (won) return won;
+    }
     throw e;
   }
 }

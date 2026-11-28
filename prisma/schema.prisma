@@ -20,8 +20,8 @@ enum OrderStatus {
 }
 
 model Product {
-  id             String      @id @default(cuid())
-  slug           String      @unique
+  id             String       @id @default(cuid())
+  slug           String       @unique
   name           String
   region         String
   coord          String
@@ -34,30 +34,31 @@ model Product {
   price250Cents  Int
   price1000Cents Int
   active         Boolean
-  greenStockKg   Decimal     @db.Decimal(6, 1)
-  shelfKg        Decimal     @db.Decimal(5, 1)
+  greenStockKg   Decimal      @db.Decimal(6, 1)
+  shelfKg        Decimal      @db.Decimal(5, 1)
   sortOrder      Int
   items          OrderItem[]
   batches        RoastBatch[]
 }
 
 model Order {
-  id            String      @id @default(cuid())
-  number        Int         @unique @default(autoincrement())
-  token         String      @unique
-  source        OrderSource
-  status        OrderStatus
-  name          String
-  email         String
-  address       String
-  city          String
-  postalCode    String
-  notes         String?
-  subtotalCents Int
-  shippingCents Int
-  totalCents    Int
-  createdAt     DateTime    @default(now())
-  items         OrderItem[]
+  id             String      @id @default(cuid())
+  number         Int         @unique @default(autoincrement())
+  token          String      @unique
+  idempotencyKey String?     @unique
+  source         OrderSource
+  status         OrderStatus
+  name           String
+  email          String
+  address        String
+  city           String
+  postalCode     String
+  notes          String?
+  subtotalCents  Int
+  shippingCents  Int
+  totalCents     Int
+  createdAt      DateTime    @default(now())
+  items          OrderItem[]
 }
 
 model OrderItem {

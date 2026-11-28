@@ -20,6 +20,7 @@ export const checkoutSchema = z.object({
   city: z.string().trim().min(2).max(60),
   postalCode: z.string().trim().min(3).max(10),
   notes: z.string().max(300).optional(),
+  idempotencyKey: z.uuid().optional(),
   items: z
     .array(
       z.object({

@@ -8,6 +8,8 @@ export type CartLine = { productId: string; size: BagSize; qty: number };
 type Cart = {
   lines: CartLine[];
   count: number;
+  // False until the stored cart has been read after mount
+  ready: boolean;
   add: (productId: string, size: BagSize) => void;
   setQty: (productId: string, size: BagSize, qty: number) => void;
   remove: (productId: string, size: BagSize) => void;
@@ -91,8 +93,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setLines([]), []);
 
   const value = useMemo<Cart>(
-    () => ({ lines, count: lines.reduce((n, l) => n + l.qty, 0), add, setQty, remove, clear }),
-    [lines, add, setQty, remove, clear],
+    () => ({ lines, count: lines.reduce((n, l) => n + l.qty, 0), ready: hydrated, add, setQty, remove, clear }),
+    [lines, hydrated, add, setQty, remove, clear],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
