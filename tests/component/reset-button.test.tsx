@@ -62,4 +62,23 @@ describe("ResetDemoButton", () => {
     finish({ ok: true });
     await waitFor(() => expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull());
   });
+
+  it("compact mode shows the confirm panel as a fixed sheet that fits a phone", async () => {
+    reset.mockResolvedValue({ ok: false, retryAfterSec: 65 });
+    render(
+      <ToastProvider>
+        <ResetDemoButton compact />
+      </ToastProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Reset demo data" }));
+    const panel = screen.getByRole("group", { name: "Confirm reset" });
+    expect(panel.className).toContain("fixed");
+    expect(panel.className).toContain("inset-x-3");
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("You can reset again in 1m 5s.");
+    expect(alert.parentElement?.className).toContain("fixed");
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

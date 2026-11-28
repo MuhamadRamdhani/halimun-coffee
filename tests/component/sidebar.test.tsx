@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Sidebar } from "@/components/admin/Sidebar";
 
@@ -26,5 +27,16 @@ describe("Sidebar", () => {
     expect(screen.queryByLabelText(/new orders/)).toBeNull();
     rerender(<Sidebar newCount={2} />);
     expect(screen.getByLabelText("2 new orders")).toBeInTheDocument();
+  });
+
+  it("keeps Reset demo reachable in the mobile top nav", async () => {
+    const { container } = render(<Sidebar newCount={0} />);
+    const mobile = container.querySelector("[data-testid=mobile-actions]") as HTMLElement;
+    expect(mobile).not.toBeNull();
+    expect(mobile.className).toContain("max-[900px]:flex");
+    const trigger = within(mobile).getByRole("button", { name: "Reset demo data" });
+    expect(within(mobile).getByLabelText("Sign out")).toBeInTheDocument();
+    await userEvent.click(trigger);
+    expect(screen.getAllByText("Reset all demo data?")).toHaveLength(1);
   });
 });

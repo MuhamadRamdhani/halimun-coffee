@@ -80,14 +80,18 @@ export function Sidebar({ newCount }: { newCount: number }) {
           );
         })}
       </nav>
-      <form action={signOut} className="ml-auto hidden max-[900px]:block">
-        <button type="submit" aria-label="Sign out" className="grid size-9 cursor-pointer place-items-center rounded-[4px] text-on-deep-2 transition-colors hover:text-on-deep">
-          <svg viewBox="0 0 24 24" aria-hidden className={icon}>
-            <path d="M10 5H6v14h4" />
-            <path d="M14 8l4 4-4 4M18 12H9" />
-          </svg>
-        </button>
-      </form>
+      {/* Mobile top nav only: the footer is hidden under 900px */}
+      <div data-testid="mobile-actions" className="ml-auto hidden items-center gap-2 max-[900px]:flex">
+        <ResetDemoButton compact />
+        <form action={signOut}>
+          <button type="submit" aria-label="Sign out" className="grid size-9 cursor-pointer place-items-center rounded-[4px] text-on-deep-2 transition-colors hover:text-on-deep">
+            <svg viewBox="0 0 24 24" aria-hidden className={icon}>
+              <path d="M10 5H6v14h4" />
+              <path d="M14 8l4 4-4 4M18 12H9" />
+            </svg>
+          </button>
+        </form>
+      </div>
       <div className="mt-auto grid gap-3.5 px-2.5 text-[0.82rem] text-on-deep-2 max-[900px]:hidden">
         <p>Demo data. Changes reset every day at 00:00 WIB.</p>
         <ResetDemoButton />

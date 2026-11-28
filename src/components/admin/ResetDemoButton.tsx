@@ -8,10 +8,14 @@ import { useToast } from "@/components/ui/Toast";
 const action =
   "cursor-pointer rounded-[3px] border border-on-deep-line px-2.5 py-1 font-display text-[0.82rem] font-semibold text-on-deep transition-colors hover:border-on-deep-2 disabled:cursor-not-allowed disabled:opacity-45";
 
+// The compact variant lives in the scrolling mobile nav, so its panels are fixed sheets that cannot be clipped
+const sheet =
+  "fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom,0px))] z-50 grid gap-2 rounded-[6px] bg-deep p-4 text-[0.9rem] text-on-deep shadow-pop";
+
 const cooldown = (sec: number) => `You can reset again in ${Math.floor(sec / 60)}m ${sec % 60}s.`;
 
 // Sits on the dark sidebar, so colors come from the on-deep tokens
-export function ResetDemoButton() {
+export function ResetDemoButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [confirming, setConfirming] = useState(false);
@@ -24,19 +28,31 @@ export function ResetDemoButton() {
       const res = await resetDemoAction();
       if (res.ok) {
         toast("Demo data reset.");
-        setConfirming(false);
         router.refresh();
       } else {
         setMessage(cooldown(res.retryAfterSec));
-        setConfirming(false);
       }
+      setConfirming(false);
     });
   };
 
   return (
     <div className="grid gap-2">
-      {confirming ? (
-        <div role="group" aria-label="Confirm reset" className="grid gap-2">
+      {(!confirming || compact) && (
+        <button
+          type="button"
+          aria-label="Reset demo data"
+          onClick={() => {
+            setMessage("");
+            setConfirming(true);
+          }}
+          className={`${action} justify-self-start whitespace-nowrap`}
+        >
+          {compact ? "Reset demo" : "Reset demo data"}
+        </button>
+      )}
+      {confirming && (
+        <div role="group" aria-label="Confirm reset" className={compact ? sheet : "grid gap-2"}>
           <p className="text-on-deep">Reset all demo data?</p>
           <div className="flex gap-2">
             <button type="button" onClick={run} disabled={pending} className={`${action} bg-cherry text-on-cherry`}>
@@ -47,19 +63,17 @@ export function ResetDemoButton() {
             </button>
           </div>
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            setMessage("");
-            setConfirming(true);
-          }}
-          className={`${action} justify-self-start`}
-        >
-          Reset demo data
-        </button>
       )}
-      {message && <p role="alert" className="text-[0.78rem] text-on-deep">{message}</p>}
+      {message && (
+        <div className={compact ? sheet : "grid gap-2"}>
+          <p role="alert" className="text-[0.78rem] text-on-deep">{message}</p>
+          {compact && (
+            <button type="button" onClick={() => setMessage("")} className={`${action} justify-self-start`}>
+              Close
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
