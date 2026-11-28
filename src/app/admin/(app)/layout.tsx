@@ -13,11 +13,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const newCount = await db.order.count({ where: { status: "new" } });
 
   return (
-    <div className="grid min-h-svh grid-cols-[232px_minmax(0,1fr)] font-display text-[0.95rem] leading-normal max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:content-start">
-      <Sidebar newCount={newCount} />
-      <main className="grid min-w-0 content-start gap-6 pb-14 pt-[22px] pl-[max(16px,clamp(16px,3vw,40px),env(safe-area-inset-left,0px))] pr-[max(16px,clamp(16px,3vw,40px),env(safe-area-inset-right,0px))]">
-        <ToastProvider>{children}</ToastProvider>
-      </main>
-    </div>
+    <ToastProvider>
+      <div className="grid min-h-svh grid-cols-[232px_minmax(0,1fr)] font-display text-[0.95rem] leading-normal max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:content-start">
+        <Sidebar newCount={newCount} />
+        <main className="grid min-w-0 content-start gap-6 pb-14 pt-[22px] pl-[max(16px,clamp(16px,3vw,40px),env(safe-area-inset-left,0px))] pr-[max(16px,clamp(16px,3vw,40px),env(safe-area-inset-right,0px))]">
+          {children}
+        </main>
+      </div>
+    </ToastProvider>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/admin/login/actions";
+import { ResetDemoButton } from "./ResetDemoButton";
 
 const icon = "size-[18px] flex-none fill-none stroke-current stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]";
 
@@ -89,6 +90,7 @@ export function Sidebar({ newCount }: { newCount: number }) {
       </form>
       <div className="mt-auto grid gap-3.5 px-2.5 text-[0.82rem] text-on-deep-2 max-[900px]:hidden">
         <p>Demo data. Changes reset every day at 00:00 WIB.</p>
+        <ResetDemoButton />
         <div className="flex items-center gap-2.5 text-on-deep">
           <span aria-hidden className="grid size-[30px] place-items-center rounded-full bg-on-deep/15 font-mono text-[0.72rem]">DO</span>
           <div>

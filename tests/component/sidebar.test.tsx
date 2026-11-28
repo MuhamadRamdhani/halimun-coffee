@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Sidebar } from "@/components/admin/Sidebar";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/admin" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin", useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/app/admin/(app)/reset-action", () => ({ resetDemoAction: async () => ({ ok: true }) }));
 vi.mock("@/app/admin/login/actions", () => ({ signOut: async () => {} }));
 
 describe("Sidebar", () => {

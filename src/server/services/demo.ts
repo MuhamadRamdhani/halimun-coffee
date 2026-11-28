@@ -123,3 +123,37 @@ export async function resetDemo(db: PrismaClient, now: Date): Promise<void> {
     { timeout: 30_000, maxWait: 30_000 },
   );
 }
+
+const RESET_COOLDOWN_MS = 5 * 60_000;
+
+export type GuardedResetResult = { ok: true } | { ok: false; retryAfterSec: number };
+
+// The claim is one conditional upsert, so two simultaneous resets cannot both pass the window
+export async function resetDemoGuarded(db: PrismaClient, now: Date): Promise<GuardedResetResult> {
+  const table = qualify(schemaOf(db), "DemoMeta");
+  const cutoff = new Date(now.getTime() - RESET_COOLDOWN_MS);
+  const claimed = await db.$queryRawUnsafe<{ id: number }[]>(
+    `INSERT INTO ${table} ("id", "lastResetAt") VALUES (1, $1::timestamp)
+     ON CONFLICT ("id") DO UPDATE SET "lastResetAt" = EXCLUDED."lastResetAt"
+     WHERE ${table}."lastResetAt" <= $2::timestamp
+     RETURNING "id"`,
+    now.toISOString(),
+    cutoff.toISOString(),
+  );
+
+  if (claimed.length === 0) {
+    const meta = await db.demoMeta.findUnique({ where: { id: 1 } });
+    const last = meta?.lastResetAt.getTime() ?? now.getTime();
+    const left = Math.ceil((last + RESET_COOLDOWN_MS - now.getTime()) / 1000);
+    return { ok: false, retryAfterSec: Math.min(300, Math.max(1, left)) };
+  }
+
+  try {
+    await resetDemo(db, now);
+  } catch (e) {
+    // Release the claim so a failed reset can be retried right away
+    await db.demoMeta.update({ where: { id: 1 }, data: { lastResetAt: new Date(0) } });
+    throw e;
+  }
+  return { ok: true };
+}
