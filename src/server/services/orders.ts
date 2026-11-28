@@ -1,5 +1,6 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { hashIp } from "@/lib/keys";
 import { orderTotals, type BagSize } from "@/lib/pricing";
 import { checkoutSchema } from "@/lib/validation";
 import { hitRateLimit } from "./rate-limit";
@@ -19,12 +20,7 @@ export type CreateOrderResult =
 class UnavailableError extends Error {}
 class PriceChangedError extends Error {}
 
-// Keyed hash of the IP with the session secret so raw addresses are never stored
-function limiterKey(ip: string): string {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) throw new Error("SESSION_SECRET is not set");
-  return `checkout:${createHmac("sha256", secret).update(ip).digest("hex").slice(0, 32)}`;
-}
+const limiterKey = (ip: string) => `checkout:${hashIp(ip)}`;
 
 // Trim every string and lowercase the email before validation
 function normalise(input: unknown): unknown {

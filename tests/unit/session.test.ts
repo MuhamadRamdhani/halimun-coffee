@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { createSessionToken, SESSION_COOKIE, SESSION_MAX_AGE_SEC, verifySessionToken } from "@/lib/session";
+import { deriveKey, hashIp } from "@/lib/keys";
+import { createSessionToken, SESSION_MAX_AGE_SEC, verifySessionToken } from "@/lib/session";
+import { sessionCookieName, sessionCookieOptions } from "@/lib/session-cookie";
 import { safeNext } from "@/lib/safe-next";
 
 const NOW = new Date("2026-12-01T03:00:00Z");
@@ -48,8 +50,39 @@ describe("session tokens", () => {
     process.env.SESSION_SECRET = "unit-test-secret-that-is-long-enough-0123456789";
   });
 
-  it("names the cookie", () => {
-    expect(SESSION_COOKIE).toBe("halimun_session");
+  it("names the cookie by environment", () => {
+    expect(sessionCookieName(false)).toBe("halimun_session");
+    expect(sessionCookieName(true)).toBe("__Host-halimun_session");
+  });
+
+  it("sets host-only secure options in production", () => {
+    const prod = sessionCookieOptions(true);
+    expect(prod).toMatchObject({ httpOnly: true, secure: true, path: "/", sameSite: "lax", maxAge: SESSION_MAX_AGE_SEC });
+    expect(prod).not.toHaveProperty("domain");
+    expect(sessionCookieOptions(false).secure).toBe(false);
+  });
+});
+
+describe("derived keys", () => {
+  it("separates the session and rate limit keys", () => {
+    const a = deriveKey("session");
+    const b = deriveKey("ratelimit");
+    expect(a.equals(b)).toBe(false);
+    expect(a.equals(deriveKey("session"))).toBe(true);
+    expect(a.equals(Buffer.from(process.env.SESSION_SECRET!))).toBe(false);
+  });
+
+  it("hashes an ip to a stable 32 char key", () => {
+    expect(hashIp("1.2.3.4")).toMatch(/^[0-9a-f]{32}$/);
+    expect(hashIp("1.2.3.4")).toBe(hashIp("1.2.3.4"));
+    expect(hashIp("1.2.3.4")).not.toBe(hashIp("1.2.3.5"));
+  });
+
+  it("refuses a weak secret", () => {
+    const keep = process.env.SESSION_SECRET;
+    process.env.SESSION_SECRET = "short";
+    expect(() => deriveKey("ratelimit")).toThrow("SESSION_SECRET");
+    process.env.SESSION_SECRET = keep;
   });
 });
 
@@ -72,6 +105,17 @@ describe("safeNext", () => {
     "evil.com",
   ])("falls back for %s", (raw) => {
     expect(safeNext(raw)).toBe("/admin");
+  });
+
+  it.each(["/admin/login", "/admin/login?next=/admin/orders", "/admin/login/", "/admin/login#x"])(
+    "never loops back to login for %s",
+    (raw) => {
+      expect(safeNext(raw)).toBe("/admin");
+    },
+  );
+
+  it("keeps paths that only start like login", () => {
+    expect(safeNext("/admin/loginx")).toBe("/admin/loginx");
   });
 
   it("falls back for missing values", () => {

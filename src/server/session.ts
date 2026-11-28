@@ -1,26 +1,26 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createSessionToken, SESSION_COOKIE, SESSION_MAX_AGE_SEC, verifySessionToken } from "@/lib/session";
+import { createSessionToken, verifySessionToken } from "@/lib/session";
+import { sessionCookieName, sessionCookieOptions } from "@/lib/session-cookie";
 
 export async function setSessionCookie(userId: string): Promise<void> {
   const token = await createSessionToken(userId, new Date());
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: SESSION_MAX_AGE_SEC,
-  });
+  (await cookies()).set(sessionCookieName(), token, sessionCookieOptions());
 }
 
+// Expire with the same attributes, since browsers reject a __Host- cookie change without Secure
 export async function clearSessionCookie(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+  (await cookies()).set(sessionCookieName(), "", { ...sessionCookieOptions(), maxAge: 0 });
+}
+
+export async function getSession(): Promise<{ userId: string } | null> {
+  const token = (await cookies()).get(sessionCookieName())?.value;
+  return token ? verifySessionToken(token) : null;
 }
 
 // Defence in depth: every admin server action and page calls this, not just the proxy
 export async function requireSession(): Promise<{ userId: string }> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  const session = token ? await verifySessionToken(token) : null;
+  const session = await getSession();
   if (!session) redirect("/admin/login");
   return session;
 }

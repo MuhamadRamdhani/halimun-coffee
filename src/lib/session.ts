@@ -1,15 +1,11 @@
 import { jwtVerify, SignJWT } from "jose";
+import { deriveKey } from "@/lib/keys";
 
-export const SESSION_COOKIE = "halimun_session";
 export const SESSION_MAX_AGE_SEC = 8 * 3600;
 
-// Fail closed when the secret is missing or weak, instead of signing with a guessable key
+// Signing key is derived from SESSION_SECRET, never the raw secret
 function secretKey(): Uint8Array {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error("SESSION_SECRET must be set and at least 32 characters");
-  }
-  return new TextEncoder().encode(secret);
+  return new Uint8Array(deriveKey("session"));
 }
 
 export async function createSessionToken(userId: string, now: Date): Promise<string> {

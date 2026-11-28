@@ -1,23 +1,12 @@
 "use server";
 
 import { headers } from "next/headers";
+import { clientIp } from "@/lib/client-ip";
 import type { PlaceOrderState } from "@/lib/checkout";
 import { db } from "@/server/db";
 import { createOrder } from "@/server/services/orders";
 
 const GENERIC = "Something went wrong. Please try again.";
-
-// Prefer the proxy's real IP; otherwise the right-most forwarded entry, which the proxy appended
-function clientIp(h: Headers): string {
-  const real = h.get("x-real-ip")?.trim();
-  if (real) return real;
-  const forwarded = h.get("x-forwarded-for");
-  if (forwarded) {
-    const last = forwarded.split(",").at(-1)?.trim();
-    if (last) return last;
-  }
-  return "local";
-}
 
 const text = (fd: FormData, key: string) => {
   const v = fd.get(key);

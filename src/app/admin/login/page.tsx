@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safe-next";
+import { getSession } from "@/server/session";
 import { LoginForms } from "./LoginForms";
 import { LoginRidge } from "./LoginRidge";
 
@@ -8,6 +10,8 @@ export const metadata: Metadata = { title: "Sign in · Halimun admin", robots: {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const { next } = await searchParams;
   const target = safeNext(Array.isArray(next) ? next[0] : next);
+  // A signed-in visitor has nothing to do here
+  if (await getSession()) redirect(target);
 
   return (
     <main className="grid min-h-svh min-[821px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
