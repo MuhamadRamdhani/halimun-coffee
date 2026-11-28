@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { currentRoastDate, isMondayWib, roastDayNumber } from "@/lib/time";
 
@@ -18,9 +19,10 @@ export type StoreProduct = {
   price1000Cents: number;
 };
 
-export async function getStoreData(db: PrismaClient, now: Date) {
+// Cached per request so the layout and the page share one query
+export const getActiveProducts = cache(async (db: PrismaClient): Promise<StoreProduct[]> => {
   const rows = await db.product.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } });
-  const products: StoreProduct[] = rows.map((p) => ({
+  return rows.map((p) => ({
     id: p.id,
     slug: p.slug,
     sortOrder: p.sortOrder,
@@ -36,6 +38,10 @@ export async function getStoreData(db: PrismaClient, now: Date) {
     price250Cents: p.price250Cents,
     price1000Cents: p.price1000Cents,
   }));
+});
+
+export async function getStoreData(db: PrismaClient, now: Date) {
+  const products = await getActiveProducts(db);
   const roastDate = currentRoastDate(now);
   return {
     products,

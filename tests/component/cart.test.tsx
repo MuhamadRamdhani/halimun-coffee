@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { BeanGrid } from "@/components/store/BeanGrid";
@@ -105,7 +105,10 @@ describe("cart drawer", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Bag, 2 items" }));
     const dialog = screen.getByRole("dialog", { name: "Your bag" });
     expect(within(dialog).getByText("No longer available")).toBeInTheDocument();
-    expect(within(dialog).getAllByText("$19").length).toBeGreaterThan(0);
+    const totals = within(dialog).getByText("Subtotal").closest("dl")!;
+    expect(within(totals).getByText("Subtotal").nextSibling).toHaveTextContent("$19");
+    expect(within(totals).getByText("Shipping").nextSibling).toHaveTextContent("$4");
+    expect(within(totals).getByText("Total").nextSibling).toHaveTextContent("$23");
     expect(within(dialog).getByText("Free shipping on 2+ bags")).toBeInTheDocument();
     expect(within(dialog).getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
   });
@@ -118,6 +121,23 @@ describe("cart drawer", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(bag).toHaveFocus();
+  });
+
+  it("returns focus to the Bag button even if it never had focus", async () => {
+    render(wrap(<StoreHeader products={[gayo]} />));
+    const bag = screen.getByRole("button", { name: /^Bag, / });
+    expect(bag).not.toHaveFocus();
+    fireEvent.click(bag);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(bag).toHaveFocus();
+  });
+
+  it("points the empty state link at the store beans", async () => {
+    render(wrap(<StoreHeader products={[gayo]} />));
+    await userEvent.click(screen.getByRole("button", { name: /^Bag, / }));
+    expect(screen.getByRole("link", { name: /Browse/ })).toHaveAttribute("href", "/#beans");
   });
 
   it("shows an empty state", async () => {

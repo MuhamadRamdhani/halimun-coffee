@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import type { RefObject } from "react";
 import { Drawer } from "@/components/ui/Drawer";
 import { buttonClass } from "@/components/ui/Button";
 import { formatMoney } from "@/lib/money";
@@ -7,13 +9,18 @@ import { orderTotals, type BagSize } from "@/lib/pricing";
 import type { StoreProduct } from "@/server/services/store";
 import { useCart } from "./CartProvider";
 
-type CartDrawerProps = { open: boolean; onClose: () => void; products: StoreProduct[] };
+type CartDrawerProps = {
+  open: boolean;
+  onClose: () => void;
+  products: StoreProduct[];
+  returnFocusRef?: RefObject<HTMLElement | null>;
+};
 
 const sizeLabel = (size: BagSize) => (size === 1000 ? "1 kg" : "250 g");
 const stepBtn =
   "grid size-8 cursor-pointer place-items-center rounded-[3px] border border-line-strong font-mono text-[1rem] leading-none disabled:cursor-not-allowed disabled:opacity-40";
 
-export function CartDrawer({ open, onClose, products }: CartDrawerProps) {
+export function CartDrawer({ open, onClose, products, returnFocusRef }: CartDrawerProps) {
   const { lines, setQty, remove } = useCart();
 
   const rows = lines.map((line) => {
@@ -25,13 +32,13 @@ export function CartDrawer({ open, onClose, products }: CartDrawerProps) {
   const totals = orderTotals(available.map((r) => ({ size: r.line.size, qty: r.line.qty, unitCents: r.unitCents })));
 
   return (
-    <Drawer open={open} onClose={onClose} title="Your bag">
+    <Drawer open={open} onClose={onClose} title="Your bag" returnFocusRef={returnFocusRef}>
       {rows.length === 0 ? (
         <div className="grid gap-3 px-5 py-8">
           <p className="text-ink-2">Your bag is empty.</p>
-          <a href="#beans" onClick={onClose} className="text-cherry underline underline-offset-4">
+          <Link href="/#beans" onClick={onClose} className="text-cherry underline underline-offset-4">
             Browse this week&apos;s beans
-          </a>
+          </Link>
         </div>
       ) : (
         <ul className="px-5">
@@ -95,9 +102,9 @@ export function CartDrawer({ open, onClose, products }: CartDrawerProps) {
             <div className="flex justify-between font-display text-[1.2rem] font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMoney(totals.total)}</dd></div>
           </dl>
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-3">Free shipping on 2+ bags</p>
-          <a href="/checkout" className={`${buttonClass("primary", { size: "lg" })} no-underline`}>
+          <Link href="/checkout" className={`${buttonClass("primary", { size: "lg" })} no-underline`}>
             Checkout
-          </a>
+          </Link>
         </div>
       )}
     </Drawer>

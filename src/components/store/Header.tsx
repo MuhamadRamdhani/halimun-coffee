@@ -1,11 +1,13 @@
 "use client";
 
-type HeaderProps = { bagCount: number; onOpenBag: () => void };
+import type { Ref } from "react";
+
+type HeaderProps = { bagCount: number; onOpenBag: () => void; bagRef?: Ref<HTMLButtonElement> };
 
 const navLink =
   "font-display text-[0.95rem] font-medium text-ink-2 no-underline [@media(hover:hover)]:hover:text-ink";
 
-export function Header({ bagCount, onOpenBag }: HeaderProps) {
+export function Header({ bagCount, onOpenBag, bagRef }: HeaderProps) {
   return (
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 border-b border-line bg-[var(--head-bg)] backdrop-blur-[10px]">
       <div className="wrap flex h-16 items-center gap-3 min-[400px]:gap-6">
@@ -30,6 +32,7 @@ export function Header({ bagCount, onOpenBag }: HeaderProps) {
           Concept project
         </span>
         <button
+          ref={bagRef}
           type="button"
           onClick={onOpenBag}
           aria-label={`Bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`}

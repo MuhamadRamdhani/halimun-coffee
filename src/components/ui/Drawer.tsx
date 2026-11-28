@@ -1,20 +1,29 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 
-type DrawerProps = { open: boolean; onClose: () => void; title: string; children: ReactNode };
+type DrawerProps = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  // Preferred focus target on close, since some browsers never focus a clicked button
+  returnFocusRef?: RefObject<HTMLElement | null>;
+};
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Right-side modal panel with focus trap, Escape and scrim close, and scroll lock
-export function Drawer({ open, onClose, title, children }: DrawerProps) {
+export function Drawer({ open, onClose, title, children, returnFocusRef }: DrawerProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const returnRef = useRef(returnFocusRef);
 
   useEffect(() => {
     onCloseRef.current = onClose;
+    returnRef.current = returnFocusRef;
   });
 
   useEffect(() => {
@@ -57,7 +66,7 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previousOverflow;
-      trigger?.focus();
+      (returnRef.current?.current ?? trigger)?.focus();
     };
   }, [open]);
 
