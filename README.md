@@ -11,7 +11,7 @@ up on the store right away.
 - Live admin: `<demo-url>/admin`
 - Demo video: `<demo-video-url>`
 
-![Store home page](screenshots/phase-2-landing-full-desktop.png)
+![Store home page](docs/images/store-home.png)
 
 ## Try the demo
 
