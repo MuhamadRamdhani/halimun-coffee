@@ -11,8 +11,15 @@ const newsreader = Newsreader({
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "Halimun Coffee Roasters",
-  description: "Small-batch coffee roasted in the highlands.",
+  description: "Small-batch coffee roasted every Monday in the Indonesian highlands. A concept project with a working store and roastery admin.",
+  openGraph: {
+    title: "Halimun Coffee Roasters",
+    description: "Small-batch coffee roasted every Monday. A concept project: store, roast plan and admin in one demo.",
+    siteName: "Halimun Coffee Roasters",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

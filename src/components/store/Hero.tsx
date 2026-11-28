@@ -27,7 +27,8 @@ export function Hero({ roastDate, roastDayNumber, isRoastDay, originCount }: Her
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       gsap.from("[data-line] > span", { yPercent: 105, duration: 1.1, ease: "power4.out", stagger: 0.09, delay: 0.1 });
-      gsap.from("[data-rise]", { y: 16, opacity: 0, duration: 0.8, ease: "power3.out", delay: 0.55, stagger: 0.08 });
+      // Slide only, no fade: the intro paragraph is the largest paint, so it must not wait for JS to become visible
+      gsap.from("[data-rise]", { y: 16, duration: 0.8, ease: "power3.out", delay: 0.1, stagger: 0.08 });
     },
     { scope: root },
   );
