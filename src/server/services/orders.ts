@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { hashIp } from "@/lib/keys";
 import { orderTotals, type BagSize } from "@/lib/pricing";
+import { maskAddress, maskEmail } from "@/lib/mask";
+import { isOneStep, ORDER_STATUSES, type OrderStatus } from "@/lib/status";
 import { checkoutSchema } from "@/lib/validation";
 import { hitRateLimit } from "./rate-limit";
 
@@ -148,4 +150,89 @@ export async function createOrder(
     }
     throw e;
   }
+}
+
+export type AdminOrderRow = {
+  number: number;
+  name: string;
+  city: string;
+  email: string;
+  address: string;
+  source: "seed" | "store";
+  status: OrderStatus;
+  totalCents: number;
+  subtotalCents: number;
+  shippingCents: number;
+  createdAt: Date;
+  items: { name: string; size: number; qty: number; unitCents: number }[];
+};
+
+const adminSelect = {
+  number: true,
+  name: true,
+  city: true,
+  email: true,
+  address: true,
+  source: true,
+  status: true,
+  totalCents: true,
+  subtotalCents: true,
+  shippingCents: true,
+  createdAt: true,
+  items: { orderBy: { id: "asc" }, select: { size: true, qty: true, unitCents: true, product: { select: { name: true } } } },
+} satisfies Prisma.OrderSelect;
+
+type AdminRaw = Prisma.OrderGetPayload<{ select: typeof adminSelect }>;
+
+// Store customers are real people, so their contact details are masked before leaving the server
+function toAdminRow(o: AdminRaw): AdminOrderRow {
+  const store = o.source === "store";
+  const { items, ...rest } = o;
+  return {
+    ...rest,
+    email: store ? maskEmail(o.email) : o.email,
+    address: store ? maskAddress(o.city) : o.address,
+    items: items.map((i) => ({ name: i.product.name, size: i.size, qty: i.qty, unitCents: i.unitCents })),
+  };
+}
+
+export async function listOrders(db: PrismaClient, opts: { status?: OrderStatus; q?: string }): Promise<AdminOrderRow[]> {
+  const q = opts.q?.trim();
+  const where: Prisma.OrderWhereInput = {};
+  if (opts.status) where.status = opts.status;
+  if (q) {
+    const num = /^(?:hlm-)?(\d{1,9})$/i.exec(q);
+    where.OR = [
+      ...(num ? [{ number: Number(num[1]) }] : []),
+      { name: { contains: q, mode: "insensitive" } },
+      { city: { contains: q, mode: "insensitive" } },
+    ];
+  }
+  const rows = await db.order.findMany({ where, orderBy: [{ createdAt: "desc" }, { number: "desc" }], select: adminSelect });
+  return rows.map(toAdminRow);
+}
+
+export async function getAdminOrder(db: PrismaClient, number: number): Promise<AdminOrderRow | null> {
+  const row = await db.order.findUnique({ where: { number }, select: adminSelect });
+  return row ? toAdminRow(row) : null;
+}
+
+export async function orderStatusCounts(db: PrismaClient): Promise<Record<OrderStatus, number>> {
+  const counts = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0])) as Record<OrderStatus, number>;
+  for (const g of await db.order.groupBy({ by: ["status"], _count: { _all: true } })) counts[g.status] = g._count._all;
+  return counts;
+}
+
+export type MoveResult = { ok: true; status: OrderStatus } | { ok: false; message: string };
+
+const STALE_MESSAGE = "This order changed in another tab. Refresh to see its current status.";
+const GONE_MESSAGE = "This order no longer exists. Demo data may have been reset.";
+
+// One conditional update, so two tabs moving the same order cannot both win
+export async function moveOrder(db: PrismaClient, number: number, from: OrderStatus, to: OrderStatus): Promise<MoveResult> {
+  if (!isOneStep(from, to)) return { ok: false, message: "An order can only move one step at a time." };
+  const { count } = await db.order.updateMany({ where: { number, status: from }, data: { status: to } });
+  if (count === 1) return { ok: true, status: to };
+  const exists = await db.order.findUnique({ where: { number }, select: { id: true } });
+  return { ok: false, message: exists ? STALE_MESSAGE : GONE_MESSAGE };
 }

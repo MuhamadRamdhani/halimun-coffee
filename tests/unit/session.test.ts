@@ -123,3 +123,10 @@ describe("safeNext", () => {
     expect(safeNext(undefined)).toBe("/admin");
   });
 });
+
+describe("order deep link", () => {
+  it("survives the login redirect with an unencoded next", () => {
+    const next = new URL("http://x/admin/login?next=/admin/orders?open=HLM-1063").searchParams.get("next");
+    expect(safeNext(next)).toBe("/admin/orders?open=HLM-1063");
+  });
+});
