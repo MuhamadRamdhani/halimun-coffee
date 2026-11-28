@@ -1,0 +1,29 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { Sidebar } from "@/components/admin/Sidebar";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin" }));
+vi.mock("@/app/admin/login/actions", () => ({ signOut: async () => {} }));
+
+describe("Sidebar", () => {
+  it("gives every nav link an accessible name and keeps labels in the DOM on mobile", () => {
+    const { container } = render(<Sidebar newCount={3} />);
+    const links = container.querySelectorAll("nav a");
+    expect(links).toHaveLength(4);
+    for (const a of links) {
+      expect(a.textContent?.trim()).toBeTruthy();
+      const label = a.querySelector("span");
+      expect(label?.className).toContain("max-[560px]:sr-only");
+      expect(label?.className).not.toContain("max-[560px]:hidden");
+    }
+    expect(screen.getByRole("link", { name: /Overview/ })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("offers sign out on mobile and hides the badge at zero", () => {
+    const { rerender } = render(<Sidebar newCount={0} />);
+    expect(screen.getByLabelText("Sign out")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/new orders/)).toBeNull();
+    rerender(<Sidebar newCount={2} />);
+    expect(screen.getByLabelText("2 new orders")).toBeInTheDocument();
+  });
+});

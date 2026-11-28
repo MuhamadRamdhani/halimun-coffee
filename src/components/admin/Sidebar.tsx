@@ -69,7 +69,7 @@ export function Sidebar({ newCount }: { newCount: number }) {
               className={`group relative flex items-center gap-2.5 rounded-[4px] px-2.5 py-[9px] font-medium text-on-deep-2 no-underline transition-colors duration-150 max-[900px]:py-[7px] [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-deep ${activeMarker}`}
             >
               <svg viewBox="0 0 24 24" aria-hidden className={icon}>{item.icon}</svg>
-              <span className="whitespace-nowrap max-[560px]:hidden max-[560px]:group-aria-[current=page]:inline">{item.label}</span>
+              <span className="whitespace-nowrap max-[560px]:sr-only max-[560px]:group-aria-[current=page]:not-sr-only">{item.label}</span>
               {item.badge && newCount > 0 && (
                 <span aria-label={`${newCount} new orders`} className="ml-auto rounded-[3px] bg-cherry px-1.5 py-px font-mono text-[0.7rem] text-on-cherry">
                   {newCount}
@@ -79,6 +79,14 @@ export function Sidebar({ newCount }: { newCount: number }) {
           );
         })}
       </nav>
+      <form action={signOut} className="ml-auto hidden max-[900px]:block">
+        <button type="submit" aria-label="Sign out" className="grid size-9 cursor-pointer place-items-center rounded-[4px] text-on-deep-2 transition-colors hover:text-on-deep">
+          <svg viewBox="0 0 24 24" aria-hidden className={icon}>
+            <path d="M10 5H6v14h4" />
+            <path d="M14 8l4 4-4 4M18 12H9" />
+          </svg>
+        </button>
+      </form>
       <div className="mt-auto grid gap-3.5 px-2.5 text-[0.82rem] text-on-deep-2 max-[900px]:hidden">
         <p>Demo data. Changes reset every day at 00:00 WIB.</p>
         <div className="flex items-center gap-2.5 text-on-deep">

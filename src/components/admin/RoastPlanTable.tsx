@@ -32,7 +32,7 @@ export function RoastPlanTable({ plan }: { plan: PlanRow[] }) {
               <th className={`${th} text-right`}>Roast target</th>
               <th className={`${th} text-right`}>Green needed</th>
               <th className={th}>Green in stock</th>
-              <th className={th}>Today</th>
+              <th className={th}>This roast</th>
             </tr>
           </thead>
           <tbody>
@@ -53,14 +53,10 @@ export function RoastPlanTable({ plan }: { plan: PlanRow[] }) {
                   <td className={`${td} text-right tabular-nums`}><b>{kg(p.targetKg)}</b></td>
                   <td className={`${td} text-right tabular-nums`}>{kg(p.greenNeededKg)}</td>
                   <td className={td}>
-                    <div className="grid min-w-[120px] gap-[5px]">
-                      <span className="text-[0.85rem] tabular-nums">
+                    <div className="grid gap-[5px]">
+                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.85rem] tabular-nums">
                         {kg(p.greenStockKg)}
-                        {p.short && (
-                          <span className="ml-1.5">
-                            <Pill tone="warn">Short {kg(p.shortByKg)}</Pill>
-                          </span>
-                        )}
+                        {p.short && <Pill tone="warn">Short {kg(p.shortByKg)}</Pill>}
                       </span>
                       <div className="relative h-1.5 w-full min-w-20 overflow-hidden rounded-[3px] bg-line">
                         <i

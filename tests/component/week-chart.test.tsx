@@ -30,7 +30,7 @@ describe("WeekChart", () => {
 
   it("labels the current week Today only on roast day", () => {
     const off = render(<WeekChart {...base} isRoastDay={false} />);
-    expect(labels(off.container)).toContain("Mon 7 Dec");
+    expect(labels(off.container)).toContain("7 Dec");
     expect(labels(off.container)).not.toContain("Today");
     off.unmount();
     const on = render(<WeekChart {...base} currentDate="2026-11-30" isRoastDay />);
@@ -40,5 +40,24 @@ describe("WeekChart", () => {
   it("is an accessible image", () => {
     const { container } = render(<WeekChart {...base} isRoastDay={false} />);
     expect(container.querySelector("svg")).toHaveAttribute("role", "img");
+  });
+});
+
+describe("WeekChart scale", () => {
+  it("keeps the top tick at or above the data max", () => {
+    const tall = weeks.map((w, i) => (i === 7 ? { ...w, roastedKg: 45 } : w));
+    const { container } = render(<WeekChart {...base} weeks={tall} isRoastDay={false} />);
+    const ticks = [...container.querySelectorAll("text[data-tick]")].map((t) => Number(t.textContent));
+    expect(Math.max(...ticks)).toBeGreaterThanOrEqual(45);
+  });
+
+  it("uses day and month x labels and a cherry Today", () => {
+    const { container } = render(<WeekChart {...base} currentDate="2026-11-30" isRoastDay />);
+    const all = labels(container);
+    expect(all).toContain("12 Oct");
+    expect(all).not.toContain("Mon 12 Oct");
+    const today = [...container.querySelectorAll("text")].find((t) => t.textContent === "Today")!;
+    expect(today.getAttribute("class")).toContain("fill-cherry");
+    expect(today.getAttribute("class")).not.toContain("fill-ink-3");
   });
 });

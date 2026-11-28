@@ -24,3 +24,12 @@ describe("Headline", () => {
     );
   });
 });
+
+describe("Headline plural", () => {
+  it("uses the singular for one order", () => {
+    const a = { isRoastDay: true, roastDate: "2026-11-30", waitingCount: 1, plan: [] };
+    expect(text(<Headline o={a} />)).toBe("Roast day. 1 order is waiting on this batch.");
+    const b = { isRoastDay: false, roastDate: "2026-12-07", waitingCount: 1, plan: [] };
+    expect(text(<Headline o={b} />)).toBe("Next roast Mon 7 Dec. 1 order is waiting so far.");
+  });
+});
