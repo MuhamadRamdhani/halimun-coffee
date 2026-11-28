@@ -8,7 +8,8 @@ import type { PlaceOrderState } from "@/lib/checkout";
 import type { StoreProduct } from "@/server/services/store";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 
 const KEY = "halimun-cart-v1";
 
@@ -42,7 +43,10 @@ const renderForm = (action: Action) =>
 
 const withCart = () => localStorage.setItem(KEY, JSON.stringify([{ productId: "p1", size: 250, qty: 2 }]));
 
-beforeEach(() => push.mockReset());
+beforeEach(() => {
+  push.mockReset();
+  refresh.mockReset();
+});
 afterEach(() => localStorage.clear());
 
 describe("CheckoutForm", () => {
@@ -88,6 +92,23 @@ describe("CheckoutForm", () => {
     expect(JSON.parse(String(fd.get("lines")))).toEqual([{ productId: "p1", size: 250, qty: 2 }]);
     expect(String(fd.get("idempotencyKey"))).toMatch(/^[0-9a-f-]{36}$/);
     expect(fd.get("email")).toBe("alex@example.com");
+    expect(fd.get("expectedTotalCents")).toBe("3800");
+  });
+
+  it("shows notes errors and caps the notes length", async () => {
+    withCart();
+    renderForm(async () => ({ fieldErrors: { notes: "Too long." } }));
+    await userEvent.click(await screen.findByRole("button", { name: "Place order" }));
+    expect(await screen.findByText("Too long.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Notes (optional)")).toHaveAttribute("maxlength", "300");
+  });
+
+  it("refreshes the page when prices changed", async () => {
+    withCart();
+    renderForm(async () => ({ error: "Prices changed since you opened checkout. Please review your order.", priceChanged: true }));
+    await userEvent.click(await screen.findByRole("button", { name: "Place order" }));
+    expect(await screen.findByText(/Prices changed/)).toBeInTheDocument();
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
   it("shows field errors next to their fields and keeps typed values", async () => {
@@ -107,6 +128,8 @@ describe("CheckoutForm", () => {
     withCart();
     renderForm(async () => ({ token: "tok123" }));
     await userEvent.click(await screen.findByRole("button", { name: "Place order" }));
+    expect(await screen.findByText("Opening your order…")).toBeInTheDocument();
+    expect(screen.queryByText("Your bag is empty.")).not.toBeInTheDocument();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/order/tok123"));
     await waitFor(() => expect(localStorage.getItem(KEY)).toBe("[]"));
   });

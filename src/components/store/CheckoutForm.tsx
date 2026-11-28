@@ -48,6 +48,11 @@ export function CheckoutForm({ products, action }: { products: StoreProduct[]; a
     setIdempotencyKey(crypto.randomUUID());
   }, []);
 
+  // Re-render the server data so the summary shows the new prices
+  useEffect(() => {
+    if (state.priceChanged) router.refresh();
+  }, [state, router]);
+
   useEffect(() => {
     if (state.token && !handled.current) {
       handled.current = true;
@@ -56,6 +61,7 @@ export function CheckoutForm({ products, action }: { products: StoreProduct[]; a
     }
   }, [state.token, clear, router]);
 
+  if (state.token) return <p className="text-ink-2">Opening your order…</p>;
   if (!ready) return <p className="text-ink-2">Loading your bag…</p>;
 
   const rows = lines.map((line) => {
@@ -83,6 +89,7 @@ export function CheckoutForm({ products, action }: { products: StoreProduct[]; a
     <form action={formAction} noValidate className="grid gap-10 min-[861px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <input type="hidden" name="lines" value={JSON.stringify(lines)} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
+      <input type="hidden" name="expectedTotalCents" value={totals.total} />
       <div className="grid content-start gap-5">
         <p className="rounded-[3px] border border-dashed border-line-strong px-3 py-2 text-[0.95rem] text-ink-2">
           This is a public demo. Please don&apos;t enter real personal details.
@@ -112,10 +119,14 @@ export function CheckoutForm({ products, action }: { products: StoreProduct[]; a
             id="co-notes"
             name="notes"
             rows={3}
+            maxLength={300}
+            aria-invalid={fieldErrors.notes ? "true" : undefined}
+            aria-describedby={fieldErrors.notes ? "co-notes-err" : undefined}
             value={values.notes}
             onChange={(e) => setValues((v) => ({ ...v, notes: e.target.value }))}
             className={inputClass}
           />
+          {fieldErrors.notes && <p id="co-notes-err" className="text-[0.9rem] text-cherry">{fieldErrors.notes}</p>}
         </div>
       </div>
       <aside className="grid content-start gap-4 rounded-[4px] bg-surface p-[clamp(20px,3vw,32px)]">

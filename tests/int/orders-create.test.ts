@@ -159,6 +159,21 @@ describe("createOrder", () => {
     expect(await testDb.order.count({ where: { idempotencyKey: key } })).toBe(1);
   });
 
+  it("rejects a stale expected total and writes nothing", async () => {
+    const before = await testDb.order.count();
+    const stale = await order([line("gayo", 250, 2)], "15.15.15.15", NOW, { expectedTotalCents: 3700 });
+    expect(stale).toEqual({
+      ok: false,
+      error: "price_changed",
+      message: "Prices changed since you opened checkout. Please review your order.",
+    });
+    expect(await testDb.order.count()).toBe(before);
+    expect(await testDb.rateLimitHit.count()).toBe(0);
+
+    const fresh = await order([line("gayo", 250, 2)], "15.15.15.15", NOW, { expectedTotalCents: 3800 });
+    expect(fresh.ok).toBe(true);
+  });
+
   it("rejects a malformed idempotency key", async () => {
     const res = await order([line("gayo", 250, 1)], "14.14.14.14", NOW, { idempotencyKey: "not-a-uuid" });
     expect(res).toMatchObject({ ok: false, error: "invalid" });

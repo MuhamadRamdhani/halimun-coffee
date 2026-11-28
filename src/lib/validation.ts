@@ -21,6 +21,7 @@ export const checkoutSchema = z.object({
   postalCode: z.string().trim().min(3).max(10),
   notes: z.string().max(300).optional(),
   idempotencyKey: z.uuid().optional(),
+  expectedTotalCents: z.number().int().min(0).optional(),
   items: z
     .array(
       z.object({

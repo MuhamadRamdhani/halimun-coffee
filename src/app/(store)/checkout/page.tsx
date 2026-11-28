@@ -4,6 +4,8 @@ import { db } from "@/server/db";
 import { getActiveProducts } from "@/server/services/store";
 import { placeOrder } from "./actions";
 
+// Prices must be current, so never serve a prerendered summary
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Checkout · Halimun Coffee Roasters" };
 
 export default async function CheckoutPage() {

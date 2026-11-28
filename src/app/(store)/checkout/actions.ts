@@ -24,6 +24,12 @@ const text = (fd: FormData, key: string) => {
   return typeof v === "string" ? v : "";
 };
 
+// A missing or non-numeric value is left out so the server skips the price check
+function expectedTotal(fd: FormData): number | undefined {
+  const raw = text(fd, "expectedTotalCents");
+  return /^[0-9]+$/.test(raw) ? Number(raw) : undefined;
+}
+
 export async function placeOrder(_prev: PlaceOrderState, formData: FormData): Promise<PlaceOrderState> {
   try {
     const result = await createOrder(
@@ -36,12 +42,14 @@ export async function placeOrder(_prev: PlaceOrderState, formData: FormData): Pr
         postalCode: text(formData, "postalCode"),
         notes: text(formData, "notes"),
         idempotencyKey: text(formData, "idempotencyKey"),
+        expectedTotalCents: expectedTotal(formData),
         items: JSON.parse(text(formData, "lines") || "[]"),
       },
       { ip: clientIp(await headers()), now: new Date() },
     );
     if (result.ok) return { token: result.token };
     if (result.error === "invalid") return { error: result.message, fieldErrors: result.fields };
+    if (result.error === "price_changed") return { error: result.message, priceChanged: true };
     return { error: result.message };
   } catch {
     // Fixed message only, so input values and error details never reach logs or the client

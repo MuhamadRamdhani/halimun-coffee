@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { orderTotals, type BagSize } from "@/lib/pricing";
 import { checkoutSchema } from "@/lib/validation";
@@ -12,16 +12,18 @@ export type CreateOrderResult =
   | { ok: true; token: string; number: number }
   | { ok: false; error: "invalid"; message: string; fields?: Record<string, string> }
   | { ok: false; error: "unavailable"; message: string }
+  | { ok: false; error: "price_changed"; message: string }
   | { ok: false; error: "rate_limited"; message: string; retryAfterSec: number };
 
 // Thrown inside the transaction so the rate limit hit is rolled back with everything else
 class UnavailableError extends Error {}
+class PriceChangedError extends Error {}
 
-// Hash the IP with the session secret so raw addresses are never stored
+// Keyed hash of the IP with the session secret so raw addresses are never stored
 function limiterKey(ip: string): string {
   const secret = process.env.SESSION_SECRET;
   if (!secret) throw new Error("SESSION_SECRET is not set");
-  return `checkout:${createHash("sha256").update(ip + secret).digest("hex").slice(0, 32)}`;
+  return `checkout:${createHmac("sha256", secret).update(ip).digest("hex").slice(0, 32)}`;
 }
 
 // Trim every string and lowercase the email before validation
@@ -36,6 +38,7 @@ function normalise(input: unknown): unknown {
   if (typeof out.email === "string") out.email = out.email.toLowerCase();
   if (out.notes === "") delete out.notes;
   if (typeof src.idempotencyKey === "string" && src.idempotencyKey.trim()) out.idempotencyKey = src.idempotencyKey.trim();
+  if (typeof src.expectedTotalCents === "number") out.expectedTotalCents = src.expectedTotalCents;
   out.items = src.items;
   return out;
 }
@@ -108,6 +111,10 @@ export async function createOrder(
         });
 
         const totals = orderTotals(priced);
+        // The customer saw a different total, so roll everything back, including the rate limit hit
+        if (data.expectedTotalCents !== undefined && data.expectedTotalCents !== totals.total) {
+          throw new PriceChangedError();
+        }
         const created = await tx.order.create({
           data: {
             token: randomBytes(16).toString("base64url"),
@@ -135,6 +142,9 @@ export async function createOrder(
     );
   } catch (e) {
     if (e instanceof UnavailableError) return { ok: false, error: "unavailable", message: e.message };
+    if (e instanceof PriceChangedError) {
+      return { ok: false, error: "price_changed", message: "Prices changed since you opened checkout. Please review your order." };
+    }
     // A concurrent request with the same key won the race, so return its order
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       const won = await existing();
