@@ -113,6 +113,15 @@ describe("cart drawer", () => {
     expect(within(dialog).getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
   });
 
+  it("closes the bag when Checkout is chosen so the form is not covered", async () => {
+    window.localStorage.setItem(KEY, JSON.stringify([{ productId: "p1", size: 250, qty: 1 }]));
+    render(wrap(<StoreHeader products={[gayo]} />));
+    await userEvent.click(await screen.findByRole("button", { name: /^Bag, / }));
+    const dialog = screen.getByRole("dialog", { name: "Your bag" });
+    await userEvent.click(within(dialog).getByRole("link", { name: "Checkout" }));
+    expect(dialog.parentElement).toHaveAttribute("data-open", "false");
+  });
+
   it("closes on Escape and returns focus to the Bag button", async () => {
     render(wrap(<StoreHeader products={[gayo]} />));
     const bag = screen.getByRole("button", { name: /^Bag, / });

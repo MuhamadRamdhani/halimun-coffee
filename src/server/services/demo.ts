@@ -36,7 +36,8 @@ export async function resetDemo(db: PrismaClient, now: Date): Promise<void> {
 
       const products = new Map<string, string>();
       for (const p of PRODUCTS) {
-        const row = await tx.product.create({ data: { ...p } });
+        // Stable ids keep carts saved in browsers valid across the daily reset
+        const row = await tx.product.create({ data: { id: `product-${p.slug}`, ...p } });
         products.set(p.slug, row.id);
       }
       const priceOf = (slug: string, size: 250 | 1000) => {

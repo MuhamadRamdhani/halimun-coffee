@@ -84,6 +84,10 @@ export function OrderDrawer({ open, number, order, onClose, returnFocusRef }: Pr
               <dd className="font-mono text-[0.88rem]">{formatWibDateTime(order.createdAt)}</dd>
             </div>
             <div className="col-span-2 grid gap-1">
+              <dt className={label}>Email</dt>
+              <dd className="break-all">{order.email}</dd>
+            </div>
+            <div className="col-span-2 grid gap-1">
               <dt className={label}>Ship to</dt>
               <dd>{order.source === "store" ? order.address : `${order.address}, ${order.city}`}</dd>
             </div>

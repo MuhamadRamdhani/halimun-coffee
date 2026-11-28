@@ -102,7 +102,7 @@ export function CartDrawer({ open, onClose, products, returnFocusRef }: CartDraw
             <div className="flex justify-between font-display text-[1.2rem] font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMoney(totals.total)}</dd></div>
           </dl>
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-3">Free shipping on 2+ bags</p>
-          <Link href="/checkout" className={`${buttonClass("primary", { size: "lg" })} no-underline`}>
+          <Link href="/checkout" onClick={onClose} className={`${buttonClass("primary", { size: "lg" })} no-underline`}>
             Checkout
           </Link>
         </div>

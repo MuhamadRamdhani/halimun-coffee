@@ -76,3 +76,15 @@ describe("resetDemo", () => {
     expect(await testDb.demoMeta.count()).toBe(1);
   });
 });
+
+describe("resetDemo product ids", () => {
+  it("keeps product ids stable across resets", async () => {
+    await resetTestDb();
+    await resetDemo(testDb, NOW);
+    const first = (await testDb.product.findMany({ orderBy: { slug: "asc" } })).map((p) => p.id);
+    await resetDemo(testDb, NOW);
+    const second = (await testDb.product.findMany({ orderBy: { slug: "asc" } })).map((p) => p.id);
+    expect(second).toEqual(first);
+    expect(first).toContain("product-gayo");
+  });
+});

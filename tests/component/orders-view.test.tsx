@@ -160,5 +160,6 @@ describe("OrderDrawer", () => {
       openOrder: row(1070, "new", { source: "store", email: "a***@example.com", address: "Address hidden · Bandung" }),
     });
     expect(screen.getByText("Address hidden · Bandung")).toBeInTheDocument();
+    expect(screen.getByText("a***@example.com")).toBeInTheDocument();
   });
 });
