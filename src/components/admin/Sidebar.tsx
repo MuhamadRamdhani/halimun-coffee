@@ -54,12 +54,12 @@ export function Sidebar({ newCount }: { newCount: number }) {
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <aside className="sticky top-0 z-20 flex h-svh flex-col gap-7 bg-deep py-[22px] pl-[max(14px,env(safe-area-inset-left,0px))] pr-3.5 text-on-deep max-[900px]:h-auto max-[900px]:flex-row max-[900px]:items-center max-[900px]:gap-3.5 max-[900px]:overflow-x-auto max-[900px]:py-2.5 max-[900px]:pl-[max(16px,env(safe-area-inset-left,0px))] max-[900px]:pr-[max(16px,env(safe-area-inset-right,0px))] max-[900px]:[scrollbar-width:none]">
-      <Link href="/admin" className="grid gap-0.5 px-2.5 no-underline max-[900px]:p-0">
+    <aside className="sticky top-0 z-20 flex h-svh flex-col gap-7 bg-deep py-[22px] pl-[max(14px,env(safe-area-inset-left,0px))] pr-3.5 text-on-deep max-[900px]:h-auto max-[900px]:flex-row max-[900px]:items-center max-[900px]:gap-3.5 max-[900px]:py-2.5 max-[900px]:pl-[max(16px,env(safe-area-inset-left,0px))] max-[900px]:pr-[max(16px,env(safe-area-inset-right,0px))]">
+      <Link href="/admin" className="grid gap-0.5 px-2.5 no-underline max-[900px]:shrink-0 max-[900px]:p-0">
         <b className="font-display text-[1.3rem] font-extrabold leading-none tracking-[-0.02em] [font-variation-settings:'wdth'_125]">Halimun</b>
         <span className="font-mono text-[0.65rem] uppercase tracking-[0.1em] text-on-deep-2 max-[900px]:hidden">Roastery admin</span>
       </Link>
-      <nav aria-label="Admin" className="grid gap-0.5 max-[900px]:flex">
+      <nav aria-label="Admin" className="grid gap-0.5 max-[900px]:-my-2.5 max-[900px]:flex max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:overflow-x-auto max-[900px]:py-2.5 max-[900px]:[scrollbar-width:none]">
         {ITEMS.map((item) => {
           const active = isActive(item.href, item.exact);
           return (
@@ -67,7 +67,7 @@ export function Sidebar({ newCount }: { newCount: number }) {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex items-center gap-2.5 rounded-[4px] px-2.5 py-[9px] font-medium text-on-deep-2 no-underline transition-colors duration-150 max-[900px]:py-[7px] [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-deep ${activeMarker}`}
+              className={`group relative flex shrink-0 items-center gap-2.5 rounded-[4px] px-2.5 py-[9px] font-medium text-on-deep-2 no-underline transition-colors duration-150 max-[900px]:py-[7px] [@media(hover:hover)_and_(pointer:fine)]:hover:text-on-deep ${activeMarker}`}
             >
               <svg viewBox="0 0 24 24" aria-hidden className={icon}>{item.icon}</svg>
               <span className="whitespace-nowrap max-[560px]:sr-only max-[560px]:group-aria-[current=page]:not-sr-only">{item.label}</span>
@@ -81,7 +81,7 @@ export function Sidebar({ newCount }: { newCount: number }) {
         })}
       </nav>
       {/* Mobile top nav only: the footer is hidden under 900px */}
-      <div data-testid="mobile-actions" className="ml-auto hidden items-center gap-2 max-[900px]:flex">
+      <div data-testid="mobile-actions" className="ml-auto hidden shrink-0 items-center gap-1 max-[900px]:flex">
         <ResetDemoButton compact />
         <form action={signOut}>
           <button type="submit" aria-label="Sign out" className="grid size-9 cursor-pointer place-items-center rounded-[4px] text-on-deep-2 transition-colors hover:text-on-deep">

@@ -12,6 +12,10 @@ const action =
 const sheet =
   "fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom,0px))] z-50 grid gap-2 rounded-[6px] bg-deep p-4 text-[0.9rem] text-on-deep shadow-pop";
 
+// Icon-only trigger for the pinned mobile actions
+const iconButton =
+  "grid size-9 cursor-pointer place-items-center rounded-[4px] text-on-deep-2 transition-colors hover:text-on-deep";
+
 const cooldown = (sec: number) => `You can reset again in ${Math.floor(sec / 60)}m ${sec % 60}s.`;
 
 // Sits on the dark sidebar, so colors come from the on-deep tokens
@@ -46,9 +50,16 @@ export function ResetDemoButton({ compact = false }: { compact?: boolean }) {
             setMessage("");
             setConfirming(true);
           }}
-          className={`${action} justify-self-start whitespace-nowrap`}
+          className={compact ? iconButton : `${action} justify-self-start whitespace-nowrap`}
         >
-          {compact ? "Reset demo" : "Reset demo data"}
+          {compact ? (
+            <svg viewBox="0 0 24 24" aria-hidden className="size-[18px] fill-none stroke-current stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]">
+              <path d="M20 12a8 8 0 1 1-2.6-5.9" />
+              <path d="M20 4v5h-5" />
+            </svg>
+          ) : (
+            "Reset demo data"
+          )}
         </button>
       )}
       {confirming && (

@@ -34,6 +34,14 @@ describe("Sidebar", () => {
     const mobile = container.querySelector("[data-testid=mobile-actions]") as HTMLElement;
     expect(mobile).not.toBeNull();
     expect(mobile.className).toContain("max-[900px]:flex");
+    // The pinned group must sit outside the horizontally scrolling nav
+    const nav = container.querySelector("nav") as HTMLElement;
+    expect(nav.contains(mobile)).toBe(false);
+    expect(nav.className).toContain("max-[900px]:overflow-x-auto");
+    expect(nav.className).toContain("max-[900px]:min-w-0");
+    expect(mobile.className).toContain("shrink-0");
+    expect(container.querySelector("aside")?.className).not.toContain("overflow-x-auto");
+    for (const label of container.querySelectorAll("nav a span.whitespace-nowrap")) expect(label).toBeTruthy();
     const trigger = within(mobile).getByRole("button", { name: "Reset demo data" });
     expect(within(mobile).getByLabelText("Sign out")).toBeInTheDocument();
     await userEvent.click(trigger);
