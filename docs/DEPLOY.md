@@ -10,6 +10,9 @@ This guide takes the project from a fresh clone to a public demo on Vercel with 
    - `DATABASE_URL`: the pooled connection string, used by the running app.
    - `DIRECT_URL`: the direct (unpooled) connection string, used by `prisma migrate deploy`.
 
+   The Vercel and Neon integration names the direct string `DATABASE_URL_UNPOOLED`. Copy its value into a variable
+   named `DIRECT_URL`, because that is the name this project reads.
+
 ## 2. Vercel project
 
 1. Import the GitHub repository in Vercel. The framework preset is Next.js.
@@ -19,7 +22,9 @@ This guide takes the project from a fresh clone to a public demo on Vercel with 
    prisma migrate deploy && next build
    ```
 
-3. Add these environment variables for Production:
+3. Add these environment variables. Scope the database variables (`DATABASE_URL`, `DIRECT_URL`) to **Production
+   only**, or enable Neon preview branches so each preview gets its own database. Otherwise every preview build runs
+   `prisma migrate deploy` against the production database.
 
    | Variable | Value |
    | --- | --- |
@@ -48,7 +53,9 @@ The first deploy has an empty database. Seed it once from your machine, with pro
 DATABASE_URL="<pooled url>" DIRECT_URL="<direct url>" npm run db:seed
 ```
 
-After that the daily cron keeps the data fresh.
+The first build prerendered the store against an empty database, and the store page refreshes only once an hour. After
+seeding, trigger the cron once (Settings, then Cron Jobs, then Run) or redeploy, so the store shows the beans straight
+away. After that the daily cron keeps the data fresh.
 
 ## 4. Daily reset (Vercel Cron)
 
@@ -58,7 +65,8 @@ After that the daily cron keeps the data fresh.
 { "crons": [{ "path": "/api/cron/reset", "schedule": "0 17 * * *" }] }
 ```
 
-Vercel cron runs in UTC, so `0 17 * * *` is 00:00 WIB (UTC+7). After the first deploy open the project's Settings, then
+Vercel cron runs in UTC, so `0 17 * * *` is 00:00 WIB (UTC+7). On the Hobby plan Vercel only guarantees that the job
+fires somewhere within that hour, so the reset happens around midnight WIB, not exactly at 00:00. After the first deploy open the project's Settings, then
 Cron Jobs, and confirm the job is listed. You can trigger it once from there to test it.
 
 The "Reset demo data" button in the admin runs the same reset, limited to one run per five minutes for everyone.

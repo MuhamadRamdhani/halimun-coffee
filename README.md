@@ -20,7 +20,7 @@ The admin is public on purpose. Open `<demo-url>/admin` and press **Enter the de
 You can also sign in with email: `owner@halimun.demo` and the password prefilled in the form (the default is
 `roastday47`; it matches `DEMO_PASSWORD`, see [docs/DEPLOY.md](docs/DEPLOY.md)).
 
-Demo data is shared by every visitor and resets every day at 00:00 WIB. There is also a **Reset demo data** button in
+Demo data is shared by every visitor and resets every day around midnight WIB. There is also a **Reset demo data** button in
 the admin, limited to one reset per five minutes for everyone. Checkout is rate limited per connection.
 
 A good first run:
@@ -81,6 +81,25 @@ npm test               # unit and component tests
 npm run test:int       # integration tests against the test schema
 npm run e2e            # Playwright: builds the app against the test schema on port 3200
 npm run typecheck && npm run lint
+```
+
+### Test database
+
+Integration and end to end tests need their own schema so they never touch development data. Create `.env.test` (it is
+git-ignored) with these values, where every connection string ends in `?schema=test`:
+
+```bash
+TEST_DATABASE_URL=<connection string>?schema=test
+DATABASE_URL=<same string, also ending in ?schema=test>
+DIRECT_URL=<direct connection string>?schema=test
+SESSION_SECRET=<at least 32 random characters>
+CRON_SECRET=<any string>
+```
+
+Then create the tables in that schema once. The script refuses to run unless `DIRECT_URL` targets `schema=test`:
+
+```bash
+npm run db:migrate:test
 ```
 
 End to end runs read `.env.test`, which must point at the `test` schema, and build into `.next-e2e` so a running
