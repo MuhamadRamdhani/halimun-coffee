@@ -24,7 +24,7 @@ This guide takes the project from a fresh clone to a public demo on Vercel with 
 
 3. Add these environment variables. Scope the database variables (`DATABASE_URL`, `DIRECT_URL`) to **Production
    only**, or enable Neon preview branches so each preview gets its own database. Otherwise every preview build runs
-   `prisma migrate deploy` against the production database.
+   `prisma migrate deploy` against the production database. `vercel.json` also skips non-main builds (see section 4).
 
    | Variable | Value |
    | --- | --- |
@@ -62,12 +62,19 @@ away. After that the daily cron keeps the data fresh.
 `vercel.json` already contains the schedule:
 
 ```json
-{ "crons": [{ "path": "/api/cron/reset", "schedule": "0 17 * * *" }] }
+{
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ]",
+  "crons": [{ "path": "/api/cron/reset", "schedule": "0 17 * * *" }]
+}
 ```
 
-Vercel cron runs in UTC, so `0 17 * * *` is 00:00 WIB (UTC+7). On the Hobby plan Vercel only guarantees that the job
-fires somewhere within that hour, so the reset happens around midnight WIB, not exactly at 00:00. After the first deploy open the project's Settings, then
-Cron Jobs, and confirm the job is listed. You can trigger it once from there to test it.
+Vercel cron runs in UTC, so `0 17 * * *` is 00:00 WIB (UTC+7). On the Hobby plan Vercel only
+guarantees that the job fires somewhere within that hour, so the reset happens around midnight WIB, not exactly at
+00:00. After the first deploy open the project's Settings, then Cron Jobs, and confirm the job is listed. You can
+trigger it once from there to test it.
+
+`ignoreCommand` makes Vercel skip the build for every branch except `main` (exit code 0 skips), so preview deploys
+never run `prisma migrate deploy`.
 
 The "Reset demo data" button in the admin runs the same reset, limited to one run per five minutes for everyone.
 

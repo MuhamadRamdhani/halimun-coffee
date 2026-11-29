@@ -45,7 +45,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
         <div className="flex justify-between"><dt className="text-ink-2">Shipping</dt><dd className="tabular-nums">{order.shippingCents === 0 ? "Free" : formatMoney(order.shippingCents)}</dd></div>
         <div className="flex justify-between font-display text-[1.2rem] font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMoney(order.totalCents)}</dd></div>
       </dl>
-      <p className="text-ink-2">No payment was taken. This is a concept project, and demo data resets every day at 00:00 WIB.</p>
+      <p className="text-ink-2">No payment was taken. This is a concept project, and demo data resets every day around midnight WIB.</p>
       <div className="flex flex-wrap gap-3">
         <a href={adminHref} className={`${buttonClass("primary", { size: "lg" })} no-underline`}>
           See this order in the admin demo

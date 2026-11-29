@@ -21,7 +21,7 @@ export function LoginForms({ next }: { next: string }) {
         <button type="submit" className={buttonClass("primary", { size: "lg", className: "justify-center" })}>
           Enter the demo as owner
         </button>
-        <p className="text-[0.85rem] text-ink-3">No account needed. Demo data resets every day at 00:00 WIB.</p>
+        <p className="text-[0.85rem] text-ink-3">No account needed. Demo data resets every day around midnight WIB.</p>
       </form>
       <div className="flex items-center gap-2.5 text-[0.8rem] text-ink-3 before:h-px before:flex-1 before:bg-line-strong after:h-px after:flex-1 after:bg-line-strong">
         or with email
