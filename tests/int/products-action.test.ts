@@ -3,9 +3,10 @@ import { createSessionToken } from "@/lib/session";
 import { resetDemo } from "@/server/services/demo";
 import { resetTestDb, testDb } from "./helpers";
 
-const state = vi.hoisted(() => ({ token: undefined as string | undefined, revalidated: [] as unknown[][] }));
+const state = vi.hoisted(() => ({ ip: "9.9.9.9", token: undefined as string | undefined, revalidated: [] as unknown[][] }));
 
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-real-ip": state.ip }),
   cookies: async () => ({ get: (n: string) => (state.token ? { name: n, value: state.token } : undefined) }),
 }));
 vi.mock("next/navigation", () => ({
@@ -48,5 +49,27 @@ describe("saveProductAction", () => {
     const { saveProductAction } = await import("@/app/admin/(app)/beans/actions");
     expect(await saveProductAction("gayo", { ...values, price250: "1" })).toMatchObject({ ok: false });
     expect(state.revalidated).toEqual([]);
+  });
+});
+
+describe("admin write rate limit", () => {
+  it("blocks the 31st write from one ip but not another ip", async () => {
+    state.token = await createSessionToken("u1", new Date());
+    const { saveProductAction } = await import("@/app/admin/(app)/beans/actions");
+    for (let i = 0; i < 30; i++) expect(await saveProductAction("gayo", values)).toEqual({ ok: true });
+    const blocked = await saveProductAction("gayo", values);
+    expect(blocked).toMatchObject({ ok: false, message: expect.stringMatching(/too many/i) });
+    state.ip = "8.8.8.8";
+    expect(await saveProductAction("gayo", values)).toEqual({ ok: true });
+  });
+
+  it("shares the budget across the other admin write actions", async () => {
+    state.token = await createSessionToken("u1", new Date());
+    const { saveProductAction } = await import("@/app/admin/(app)/beans/actions");
+    const { moveOrderAction } = await import("@/app/admin/(app)/orders/actions");
+    const { logBatchAction } = await import("@/app/admin/(app)/batches/actions");
+    for (let i = 0; i < 30; i++) await saveProductAction("gayo", values);
+    expect(await moveOrderAction(1, "new", "roasting")).toMatchObject({ ok: false, message: expect.stringMatching(/too many/i) });
+    expect(await logBatchAction({})).toMatchObject({ ok: false, message: expect.stringMatching(/too many/i) });
   });
 });

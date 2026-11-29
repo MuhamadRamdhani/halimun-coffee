@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/status";
+import { adminWriteLimited } from "@/server/admin-limit";
 import { db } from "@/server/db";
 import { moveOrder, type MoveResult } from "@/server/services/orders";
 import { requireSession } from "@/server/session";
@@ -10,6 +11,8 @@ const isStatus = (v: unknown): v is OrderStatus => typeof v === "string" && (ORD
 
 export async function moveOrderAction(number: number, from: string, to: string): Promise<MoveResult> {
   await requireSession();
+  const limited = await adminWriteLimited();
+  if (limited) return limited;
   if (!Number.isSafeInteger(number) || number < 1 || !isStatus(from) || !isStatus(to)) {
     return { ok: false, message: "That status change is not valid." };
   }

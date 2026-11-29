@@ -57,6 +57,18 @@ describe("batchSchema", () => {
 
 const goodProduct = { price250: "19.50", price1000: "65", notes: "Cacao, citrus", shelfKg: "5", active: true };
 
+describe("productSchema notes charset", () => {
+  const notes = (n: string) => errs(productSchema.safeParse({ ...goodProduct, notes: n })).notes;
+  it("allows letters, accents, digits and basic punctuation", () => {
+    expect(notes("Cocoa, citrus & crème brûlée (3/4) - O'Neil.")).toBeUndefined();
+  });
+  it("rejects urls and markup", () => {
+    for (const bad of ["see http bad", "go to www.spam.com", "a://b cde", "<b>bold</b>", "buy now!!!", "a@b.com x"]) {
+      expect(notes(bad)).toBeTruthy();
+    }
+  });
+});
+
 describe("productSchema", () => {
   it("accepts and converts to cents", () => {
     const r = productSchema.safeParse(goodProduct);
@@ -105,5 +117,14 @@ describe("loginSchema", () => {
   it("needs email and password", () => {
     expect(loginSchema.safeParse({ email: "a@b.co", password: "x" }).success).toBe(true);
     expect(loginSchema.safeParse({ email: "nope", password: "" }).success).toBe(false);
+  });
+});
+
+describe("seed data", () => {
+  it("keeps every bean note valid under the notes rules", async () => {
+    const { PRODUCTS } = await import("@/server/seed-data");
+    for (const p of PRODUCTS) {
+      expect(errs(productSchema.safeParse({ ...goodProduct, notes: p.notes })).notes).toBeUndefined();
+    }
   });
 });

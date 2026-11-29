@@ -4,9 +4,10 @@ import { sessionCookieName } from "@/lib/session-cookie";
 import { resetDemo } from "@/server/services/demo";
 import { resetTestDb, testDb } from "./helpers";
 
-const state = vi.hoisted(() => ({ token: undefined as string | undefined, revalidated: [] as unknown[][] }));
+const state = vi.hoisted(() => ({ ip: "9.9.9.9", token: undefined as string | undefined, revalidated: [] as unknown[][] }));
 
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-real-ip": state.ip }),
   cookies: async () => ({ get: (n: string) => (state.token ? { name: n, value: state.token } : undefined) }),
 }));
 vi.mock("next/navigation", () => ({

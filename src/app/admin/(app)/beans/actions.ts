@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { adminWriteLimited } from "@/server/admin-limit";
 import { db } from "@/server/db";
 import { saveProduct, type ProductFormInput, type SaveProductResult } from "@/server/services/products";
 import { requireSession } from "@/server/session";
@@ -9,6 +10,8 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 export async function saveProductAction(slug: string, values: Record<string, unknown>): Promise<SaveProductResult> {
   await requireSession();
+  const limited = await adminWriteLimited();
+  if (limited) return limited;
   // Take only known fields with the right types, so unexpected client input never reaches the service
   const input: ProductFormInput = {
     price250: str(values?.price250),
