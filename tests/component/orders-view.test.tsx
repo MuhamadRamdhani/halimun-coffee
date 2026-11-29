@@ -91,6 +91,20 @@ describe("OrdersView list", () => {
   });
 });
 
+describe("OrdersView search race", () => {
+  it("keeps a chip click and the typed query when the debounce is pending", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    view({});
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search orders" }), "Band", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: /^Packed/ }));
+    expect(replace).toHaveBeenLastCalledWith("/admin/orders?status=packed&q=Band", { scroll: false });
+    const calls = replace.mock.calls.length;
+    vi.advanceTimersByTime(400);
+    expect(replace).toHaveBeenCalledTimes(calls);
+    vi.useRealTimers();
+  });
+});
+
 describe("OrderDrawer", () => {
   it("opens with progress, details and the next step", () => {
     view({ openNumber: 1062, openOrder: rows[0] });
@@ -161,5 +175,14 @@ describe("OrderDrawer", () => {
     });
     expect(screen.getByText("Address hidden · Bandung")).toBeInTheDocument();
     expect(screen.getByText("a***@example.com")).toBeInTheDocument();
+  });
+});
+
+describe("OrderDrawer failures", () => {
+  it("toasts instead of throwing when the move rejects", async () => {
+    move.mockRejectedValueOnce(new Error("boom"));
+    view({ openNumber: 1062, openOrder: rows[0] });
+    await userEvent.click(screen.getByRole("button", { name: "Start roasting" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong. Please try again."));
   });
 });

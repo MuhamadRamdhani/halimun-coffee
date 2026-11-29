@@ -41,7 +41,9 @@ export function OrdersView({ rows, counts, status, q, openNumber, openOrder }: P
   const go = (next: { status?: OrderStatus | null; q?: string; open?: number | null }) => {
     const p = new URLSearchParams();
     const s = next.status === undefined ? status : next.status;
-    const query = next.q === undefined ? q : next.q;
+    // A pending typed query is carried along, and the stale debounce is dropped so it cannot undo this change
+    clearTimeout(timer.current);
+    const query = next.q === undefined ? search.trim() : next.q;
     const open = next.open === undefined ? openNumber : next.open;
     if (s) p.set("status", s);
     if (query) p.set("q", query);

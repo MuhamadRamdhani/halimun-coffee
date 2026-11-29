@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { Drawer } from "@/components/ui/Drawer";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
+import { FAILED } from "@/components/admin/errors";
 import { formatMoney } from "@/lib/money";
 import { nextStatus, ORDER_STATUSES, prevStatus, STATUS_LABEL, type OrderStatus } from "@/lib/status";
 import { formatWibDateTime } from "@/lib/time";
@@ -41,7 +42,14 @@ export function OrderDrawer({ open, number, order, onClose, returnFocusRef }: Pr
     if (!order) return;
     setError(null);
     startTransition(async () => {
-      const res = await moveOrderAction(order.number, order.status, to);
+      let res: Awaited<ReturnType<typeof moveOrderAction>>;
+      try {
+        res = await moveOrderAction(order.number, order.status, to);
+      } catch {
+        toast(FAILED);
+        router.refresh();
+        return;
+      }
       if (res.ok) toast(`HLM-${order.number} moved to ${STATUS_LABEL[res.status]}.`);
       else setError({ number: order.number, message: res.message });
       router.refresh();
@@ -60,7 +68,9 @@ export function OrderDrawer({ open, number, order, onClose, returnFocusRef }: Pr
         open && <p role="alert" className="p-5 text-ink-2">{GONE}</p>
       ) : (
         <div className="grid gap-[22px] p-5 font-display text-[0.95rem]">
-          <Pill tone={order.status}>{STATUS_LABEL[order.status]}</Pill>
+          <div className="justify-self-start">
+            <Pill tone={order.status}>{STATUS_LABEL[order.status]}</Pill>
+          </div>
           <ol aria-label="Progress" className="grid grid-cols-4 gap-1.5">
             {ORDER_STATUSES.map((s, i) => (
               <li
@@ -106,14 +116,14 @@ export function OrderDrawer({ open, number, order, onClose, returnFocusRef }: Pr
               ))}
             </ul>
           </div>
-          <div className="grid gap-1 font-mono tabular-nums">
-            <div className="flex justify-between text-ink-2"><span>Subtotal</span><span>{formatMoney(order.subtotalCents)}</span></div>
+          <div className="grid gap-1 tabular-nums">
+            <div className="flex justify-between text-ink-2"><span>Subtotal</span><span className="font-mono">{formatMoney(order.subtotalCents)}</span></div>
             <div className="flex justify-between text-ink-2">
               <span>Shipping{order.shippingCents === 0 ? " (2+ bags, free)" : ""}</span>
-              <span>{formatMoney(order.shippingCents)}</span>
+              <span className="font-mono">{formatMoney(order.shippingCents)}</span>
             </div>
             <div className="flex justify-between border-t border-line-strong pt-1.5 text-[1.05rem] font-bold text-ink">
-              <span>Total</span><span>{formatMoney(order.totalCents)}</span>
+              <span>Total</span><span className="font-mono">{formatMoney(order.totalCents)}</span>
             </div>
           </div>
           <p className="text-[0.82rem] text-ink-3">Payment is not part of this concept. Orders arrive from the store without payment.</p>

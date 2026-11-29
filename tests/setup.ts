@@ -20,6 +20,7 @@ if (typeof window !== "undefined") {
         dispatchEvent: () => false,
       }) as MediaQueryList;
   }
+  if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};
   if (!window.ResizeObserver) {
     window.ResizeObserver = class {
       observe() {}

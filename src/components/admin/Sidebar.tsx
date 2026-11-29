@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { signOut } from "@/app/admin/login/actions";
 import { ResetDemoButton } from "./ResetDemoButton";
 
@@ -50,6 +50,15 @@ const activeMarker =
 
 export function Sidebar({ newCount }: { newCount: number }) {
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+
+  // Keep the active item visible in the scrolling mobile nav
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    nav.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView(reduce ? { inline: "nearest", block: "nearest" } : { inline: "nearest", block: "nearest", behavior: "smooth" });
+  }, [pathname]);
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -59,7 +68,7 @@ export function Sidebar({ newCount }: { newCount: number }) {
         <b className="font-display text-[1.3rem] font-extrabold leading-none tracking-[-0.02em] [font-variation-settings:'wdth'_125]">Halimun</b>
         <span className="font-mono text-[0.65rem] uppercase tracking-[0.1em] text-on-deep-2 max-[900px]:hidden">Roastery admin</span>
       </Link>
-      <nav aria-label="Admin" className="grid gap-0.5 max-[900px]:-my-2.5 max-[900px]:flex max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:overflow-x-auto max-[900px]:py-2.5 max-[900px]:[scrollbar-width:none]">
+      <nav ref={nav} aria-label="Admin" className="grid gap-0.5 max-[900px]:-my-2.5 max-[900px]:flex max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:overflow-x-auto max-[900px]:py-2.5 max-[900px]:[scrollbar-width:none]">
         {ITEMS.map((item) => {
           const active = isActive(item.href, item.exact);
           return (

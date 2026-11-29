@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from "@/components/admin/Sidebar";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin", useRouter: () => ({ refresh: vi.fn() }) }));
@@ -46,5 +46,34 @@ describe("Sidebar", () => {
     expect(within(mobile).getByLabelText("Sign out")).toBeInTheDocument();
     await userEvent.click(trigger);
     expect(screen.getAllByText("Reset all demo data?")).toHaveLength(1);
+  });
+});
+
+describe("Sidebar active item scroll", () => {
+  const original = window.matchMedia;
+  const originalScroll = Element.prototype.scrollIntoView;
+  afterEach(() => {
+    window.matchMedia = original;
+    Element.prototype.scrollIntoView = originalScroll;
+  });
+  const media = (reduce: boolean) =>
+    ((q: string) => ({ matches: reduce && q.includes("reduce"), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+
+  it("scrolls the active link into view on mount, smooth by default", () => {
+    const spy = vi.fn();
+    Element.prototype.scrollIntoView = spy;
+    window.matchMedia = media(false);
+    render(<Sidebar newCount={0} />);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.contexts[0]).toBe(screen.getByRole("link", { name: /Overview/ }));
+    expect(spy).toHaveBeenCalledWith({ inline: "nearest", block: "nearest", behavior: "smooth" });
+  });
+
+  it("skips the smooth behaviour under reduced motion", () => {
+    const spy = vi.fn();
+    Element.prototype.scrollIntoView = spy;
+    window.matchMedia = media(true);
+    render(<Sidebar newCount={0} />);
+    expect(spy).toHaveBeenCalledWith({ inline: "nearest", block: "nearest" });
   });
 });
