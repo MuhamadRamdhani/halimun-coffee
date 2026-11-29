@@ -62,7 +62,25 @@ describe("productSchema notes charset", () => {
   it("allows letters, accents, digits and basic punctuation", () => {
     expect(notes("Cocoa, citrus & crème brûlée (3/4) - O'Neil.")).toBeUndefined();
   });
+  it("accepts accented Latin typed as decomposed letters, and stores the normalized form", () => {
+    expect(notes("café crème, brûlée")).toBeUndefined();
+    const r = productSchema.safeParse({ ...goodProduct, notes: "café crème" });
+    expect(r.data?.notes).toBe("café crème");
+  });
+  it("allows a sentence dot followed by a space", () => {
+    expect(notes("Notes of choc. orange")).toBeUndefined();
+  });
   it("rejects urls and markup", () => {
+    for (const bad of [
+      "visit spamsite.com now",
+      "spam.io/deal",
+      "zalgo t̵͈́ë̶́xt",
+      "𝐁𝐔𝐘 𝐍𝐎𝐖",
+      "Сocoa сitrus",
+      "cocoaㅤㅤㅤ notes",
+    ]) {
+      expect(notes(bad)).toBeTruthy();
+    }
     for (const bad of ["see http bad", "go to www.spam.com", "a://b cde", "<b>bold</b>", "buy now!!!", "a@b.com x"]) {
       expect(notes(bad)).toBeTruthy();
     }

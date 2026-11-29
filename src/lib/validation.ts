@@ -14,8 +14,9 @@ const round1Opt = (n: number | null) => (n === null ? null : round1(n));
 const parseWhole = (s: string) => (/^[0-9]+$/.test(s.trim()) ? Number(s.trim()) : null);
 
 // Public free text: letters, digits, spaces and basic punctuation only, with no links
-const SAFE_TEXT = /^[\p{L}\p{M}\p{N} ,.\-'&/()]+$/u;
-const hasLink = (t: string) => /:\/\/|www\.|http/i.test(t);
+const SAFE_TEXT = /^[\p{Script=Latin}0-9 ,.\-'&/()]+$/u;
+// A dot directly followed by a letter reads as a domain, like spamsite.com
+const hasLink = (t: string) => /:\/\/|www\.|http|\.\p{L}/iu.test(t);
 
 export const checkoutSchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -105,8 +106,10 @@ export const productSchema = z
     } else if (p250 !== null && p1000 < p250) {
       fail(ctx, "price1000", "Should not be cheaper than 250 g.");
     }
-    if (v.notes.length < 3 || v.notes.length > 80) fail(ctx, "notes", "Use 3 to 80 characters.");
-    else if (hasLink(v.notes) || !SAFE_TEXT.test(v.notes)) {
+    // Compose accents first so typed letters like e + combining acute pass as one letter
+    const notes = v.notes.normalize("NFC");
+    if (notes.length < 3 || notes.length > 80) fail(ctx, "notes", "Use 3 to 80 characters.");
+    else if (hasLink(notes) || !SAFE_TEXT.test(notes)) {
       fail(ctx, "notes", "Use letters, numbers and , . - ' & / ( ) only, with no links.");
     }
     if (shelf === null || shelf > 15) fail(ctx, "shelfKg", "Enter 0 to 15 kg.");
@@ -114,7 +117,7 @@ export const productSchema = z
     return {
       price250: p250 ?? 0,
       price1000: p1000 ?? 0,
-      notes: v.notes,
+      notes,
       shelfKg: shelf ?? 0,
       active: v.active,
     };
