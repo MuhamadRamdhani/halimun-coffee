@@ -10,8 +10,13 @@ const newsreader = Newsreader({
 });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
+// Explicit site URL first, then the Vercel production domain, then local dev
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: "Halimun Coffee Roasters",
   description: "Small-batch coffee roasted every Monday in the Indonesian highlands. A concept project with a working store and roastery admin.",
   openGraph: {
