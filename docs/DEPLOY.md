@@ -10,8 +10,8 @@ This guide takes the project from a fresh clone to a public demo on Vercel with 
    - `DATABASE_URL`: the pooled connection string, used by the running app.
    - `DIRECT_URL`: the direct (unpooled) connection string, used by `prisma migrate deploy`.
 
-   The Vercel and Neon integration names the direct string `DATABASE_URL_UNPOOLED`. Copy its value into a variable
-   named `DIRECT_URL`, because that is the name this project reads.
+   The Vercel and Neon integration names the direct string `DATABASE_URL_UNPOOLED`. `prisma.config.ts` reads that
+   name too, so with the integration you do not need to add `DIRECT_URL` yourself.
 
 ## 2. Vercel project
 
@@ -29,7 +29,7 @@ This guide takes the project from a fresh clone to a public demo on Vercel with 
    | Variable | Value |
    | --- | --- |
    | `DATABASE_URL` | pooled Neon connection string |
-   | `DIRECT_URL` | direct Neon connection string |
+   | `DIRECT_URL` | direct Neon connection string (or `DATABASE_URL_UNPOOLED` from the integration) |
    | `SESSION_SECRET` | at least 32 random characters, for example `openssl rand -base64 48` |
    | `CRON_SECRET` | a long random string; the daily reset needs it |
    | `DEMO_PASSWORD` | password of the demo owner account (default `roastday47`) |
