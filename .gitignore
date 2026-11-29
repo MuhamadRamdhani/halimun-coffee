@@ -41,9 +41,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-.superpowers/
 test-results/
 playwright-report/
 demo/
-AGENTS.md
 src/generated/
