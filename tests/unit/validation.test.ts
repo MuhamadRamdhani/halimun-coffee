@@ -78,6 +78,8 @@ describe("productSchema notes charset", () => {
       "𝐁𝐔𝐘 𝐍𝐎𝐖",
       "Сocoa сitrus",
       "cocoaㅤㅤㅤ notes",
+      "ＢＵＹ ＮＯＷ",
+      "ꜱᴘᴀᴍ ʙᴜʏ",
     ]) {
       expect(notes(bad)).toBeTruthy();
     }

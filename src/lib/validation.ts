@@ -13,8 +13,8 @@ const round1Opt = (n: number | null) => (n === null ? null : round1(n));
 // Whole numbers only, since the database stores these as integers
 const parseWhole = (s: string) => (/^[0-9]+$/.test(s.trim()) ? Number(s.trim()) : null);
 
-// Public free text: letters, digits, spaces and basic punctuation only, with no links
-const SAFE_TEXT = /^[\p{Script=Latin}0-9 ,.\-'&/()]+$/u;
+// Public free text: basic and accented Latin (no fullwidth or small caps), digits and basic punctuation, no links
+const SAFE_TEXT = /^[A-Za-zÀ-ÖØ-öø-ɏ0-9 ,.\-'&/()]+$/u;
 // A dot directly followed by a letter reads as a domain, like spamsite.com
 const hasLink = (t: string) => /:\/\/|www\.|http|\.\p{L}/iu.test(t);
 
