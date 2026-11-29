@@ -33,6 +33,12 @@ describe("resetDemoGuarded", () => {
     expect(await resetDemoGuarded(testDb, after(300))).toEqual({ ok: true });
   });
 
+  it("runs two simultaneous resetDemo calls one after the other without errors", async () => {
+    await Promise.all([resetDemo(testDb, T0), resetDemo(testDb, T0)]);
+    expect(await testDb.order.count()).toBe(15);
+    expect(await testDb.product.count()).toBe(4);
+  });
+
   it("lets only one of two simultaneous resets run", async () => {
     const results = await Promise.all([resetDemoGuarded(testDb, T0), resetDemoGuarded(testDb, T0)]);
     expect(results.filter((r) => r.ok)).toHaveLength(1);

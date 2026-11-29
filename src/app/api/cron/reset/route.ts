@@ -5,6 +5,7 @@ import { db } from "@/server/db";
 import { resetDemo } from "@/server/services/demo";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 // Hash both sides so the compare is constant time and length-independent
 const digest = (s: string) => createHash("sha256").update(s).digest();

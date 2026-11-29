@@ -26,6 +26,8 @@ export async function resetDemo(db: PrismaClient, now: Date): Promise<void> {
 
   await db.$transaction(
     async (tx) => {
+      // Serialise resets so a cron run and a button run cannot collide on the stable ids
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('demo-reset'))`;
       // Delete in foreign-key order and keep User
       await tx.rateLimitHit.deleteMany();
       await tx.orderItem.deleteMany();
