@@ -82,3 +82,14 @@ describe("ResetDemoButton", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("ResetDemoButton failures", () => {
+  it("toasts instead of throwing when the reset rejects", async () => {
+    reset.mockRejectedValueOnce(new Error("boom"));
+    setup();
+    await userEvent.click(screen.getByRole("button", { name: "Reset demo data" }));
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong. Please try again."));
+    expect(screen.queryByText("Reset all demo data?")).toBeNull();
+  });
+});

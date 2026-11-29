@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { saveProductAction } from "@/app/admin/(app)/beans/actions";
 import { buttonClass } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { FAILED } from "@/components/admin/errors";
 import { formatMoney } from "@/lib/money";
 import type { AdminProduct } from "@/server/services/products";
 
@@ -59,7 +60,13 @@ function BeanCard({ product }: { product: AdminProduct }) {
     e.preventDefault();
     setMessage("");
     startTransition(async () => {
-      const res = await saveProductAction(product.slug, values);
+      let res: Awaited<ReturnType<typeof saveProductAction>>;
+      try {
+        res = await saveProductAction(product.slug, values);
+      } catch {
+        toast(FAILED);
+        return;
+      }
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
         setMessage(res.message ?? "");

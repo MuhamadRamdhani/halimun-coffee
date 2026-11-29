@@ -6,6 +6,7 @@ import { logBatchAction } from "@/app/admin/(app)/batches/actions";
 import { buttonClass } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
+import { FAILED } from "@/components/admin/errors";
 import { parseDecimal } from "@/lib/money";
 import { developmentSeconds, dtrPct, formatMmss, isTypicalDtr, isTypicalLoss, parseMmss, weightLossPct } from "@/lib/roast";
 import { batchSchema } from "@/lib/validation";
@@ -59,7 +60,13 @@ export function BatchForm({ products, defaultProductId, dayLabel }: Props) {
     }
     setErrors({});
     startTransition(async () => {
-      const res = await logBatchAction(payload);
+      let res: Awaited<ReturnType<typeof logBatchAction>>;
+      try {
+        res = await logBatchAction(payload);
+      } catch {
+        toast(FAILED);
+        return;
+      }
       if (res.ok) {
         toast(`${res.productName} batch saved: ${res.roastedKg.toFixed(1)} kg roasted. Green stock is now ${res.stockKg.toFixed(1)} kg.`);
         setValues((v) => ({ ...v, notes: "" }));

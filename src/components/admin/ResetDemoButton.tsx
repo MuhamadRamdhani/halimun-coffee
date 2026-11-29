@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { resetDemoAction } from "@/app/admin/(app)/reset-action";
 import { useToast } from "@/components/ui/Toast";
+import { FAILED } from "@/components/admin/errors";
 
 const action =
   "cursor-pointer rounded-[3px] border border-on-deep-line px-2.5 py-1 font-display text-[0.82rem] font-semibold text-on-deep transition-colors hover:border-on-deep-2 disabled:cursor-not-allowed disabled:opacity-45";
@@ -29,7 +30,14 @@ export function ResetDemoButton({ compact = false }: { compact?: boolean }) {
   const run = () => {
     setMessage("");
     startTransition(async () => {
-      const res = await resetDemoAction();
+      let res: Awaited<ReturnType<typeof resetDemoAction>>;
+      try {
+        res = await resetDemoAction();
+      } catch {
+        toast(FAILED);
+        setConfirming(false);
+        return;
+      }
       if (res.ok) {
         toast("Demo data reset.");
         router.refresh();

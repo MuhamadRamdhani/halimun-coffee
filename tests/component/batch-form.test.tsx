@@ -95,3 +95,12 @@ describe("BatchForm submit", () => {
     expect(await screen.findByText("Enter 25 to 110.")).toBeInTheDocument();
   });
 });
+
+describe("BatchForm failures", () => {
+  it("toasts instead of throwing when the action rejects", async () => {
+    save.mockRejectedValueOnce(new Error("boom"));
+    setup();
+    await userEvent.click(screen.getByRole("button", { name: "Save batch" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong. Please try again."));
+  });
+});

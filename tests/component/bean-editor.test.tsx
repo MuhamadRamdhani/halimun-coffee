@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BeanEditor } from "@/components/admin/BeanEditor";
@@ -112,5 +112,17 @@ describe("BeanEditor", () => {
   it("shows green stock", () => {
     setup();
     expect(card("Gayo").getByText("Green stock 18.5 kg")).toBeInTheDocument();
+  });
+});
+
+describe("BeanEditor failures", () => {
+  it("toasts instead of throwing when the action rejects", async () => {
+    save.mockRejectedValueOnce(new Error("boom"));
+    setup();
+    const g = card("Gayo");
+    await userEvent.type(g.getByLabelText("250 g price"), "5");
+    await userEvent.click(g.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Something went wrong. Please try again."));
+    expect(g.getByRole("button", { name: "Save changes" })).toBeEnabled();
   });
 });
